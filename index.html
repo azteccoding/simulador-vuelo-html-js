@@ -1921,7 +1921,7 @@ const cv=$('#gl');
 let renderer,scene,camera,sun,mundo=null,ESC_ACT=null,ESC_ID='guanajuato',AV_ID='triplano',CAL='alta';
 let suelo={n:0,step:1,x0:0,z0:0,h:null};
 function Hs(x,z){const g=suelo,pa=g.pa;if(pa){/* parche fino del relieve (presa de Guanajuato) */const a=(x-pa.x0)/pa.f,b=(z-pa.z0)/pa.f;if(a>=0&&b>=0&&a<pa.nx&&b<pa.nz){const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,W=pa.nx+1,k=j*W+i,B=pa.B,p=B[k],q=B[k+W],r=B[k+W+1],t=B[k+1];return u+v<=1?p+(t-p)*u+(q-p)*v:r+(q-r)*(1-u)+(t-r)*(1-v);}}
-  const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;if(fx<0||fz<0||fx>=g.n||fz>=g.n)return ESC_ACT.base;
+  const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;if(fx<0||fz<0||fx>=g.n||fz>=g.n)return alturaFuera(x,z);
   const i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,N=g.n+1,H=g.h;const a=H[j*N+i],b=H[(j+1)*N+i],c=H[(j+1)*N+i+1],d=H[j*N+i+1];
   return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);}
 const superficie=(x,z)=>{let h=Hs(x,z);if(CARR.segs.length&&enCarretera(x,z))h+=ESC_ACT.carrAlto||.3;if(ESC_ACT.piso){const e=ESC_ACT.piso(x,z);if(e>h)h=e;}return ESC_ACT.mar?Math.max(h,0):h;};
@@ -2141,11 +2141,53 @@ function limpiaRelieve(H,N,mar,agua,aplana){const v=[],vec=(i,j,ok)=>{v.length=0
   /* explanadas (muelles, islote del fuerte): el relieve trae ahí el bulto de grúas, barcos y edificios; se deja el suelo parejo a la altura dada y lo que la foto ve como agua queda como mar */
   for(const [ci,cj,rr,hh] of aplana||[])for(let j=Math.max(1,Math.floor(cj-rr));j<=Math.min(N-2,Math.ceil(cj+rr));j++)for(let i=Math.max(1,Math.floor(ci-rr));i<=Math.min(N-2,Math.ceil(ci+rr));i++){if(Math.hypot(i-ci,j-cj)>rr)continue;const k=j*N+i;if(H[k]>.6)H[k]=agua&&agua[k]?0:hh;}
   for(let p=0;p<3;p++){let c=0;for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const k=j*N+i,h=H[k],w=vec(i,j,()=>true),med=(w[3]+w[4])/2;if(h-w[7]>40){H[k]=w[7];c++;}else if(w[0]-h>40){H[k]=w[0];c++;}else if(Math.abs(h-med)>100){H[k]=med;c++;}}if(!c)break;}}
+/* (5-dic, Jorge) más allá de la zona volable: el relieve sigue (falda, 40 km más) y al fondo cordilleras que se azulan con la distancia; nunca un plano que parezca mar.
+   En el mar (Veracruz, Baja California Sur) el agua sigue hasta el horizonte; la tierra que toca la orilla de la zona sigue como tierra. Las cordilleras solo se levantan donde detrás hay tierra. */
+const LEJOS={guanajuato:{amp:900,esc:6500,bajo:'#7a674b',alto:'#5b6146',crestas:['#4f6077','#6c819b','#8ea2b9'],altos:[3200,4800,6400]},
+  veracruz:{amp:420,esc:8000,bajo:'#4d6838',alto:'#3b4f30',crestas:['#1f2832','#2a3746','#3b4b5e'],altos:[1900,3000,5200],pico:{rumbo:262,ancho:6,k:2}},
+  baja:{amp:200,esc:12000,bajo:'#b49a72',alto:'#93795a',crestas:['#8a7d6b','#9d9482','#b0a899'],altos:[700,1200,1800]}};
+let falda=null;
+function alturaFuera(x,z){const f=falda;if(!f)return ESC_ACT.base;const fx=(x-f.x0)/f.st,fz=(z-f.z0)/f.st;if(fx<0||fz<0||fx>=f.n||fz>=f.n)return f.borde;
+  const i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,N=f.n+1,H=f.h;const a=H[j*N+i],b=H[(j+1)*N+i],c=H[(j+1)*N+i+1],d=H[j*N+i+1];return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);}
+function construyeFalda(E,a,L){const h0=a.size/2,cx=a.x0+h0,cz=a.z0+h0,st=a.size/80,k0=Math.round(40000/st),n=80+2*k0,x0=a.x0-k0*st,z0=a.z0-k0*st,N=n+1,H=new Float32Array(N*N),D=new Float32Array(N*N),Co=new Float32Array(N*N*3);
+  const lo=a.x0+.5,hiX=a.x0+a.size-.5,loZ=a.z0+.5,hiZ=a.z0+a.size-.5,cB=C(L.bajo),cA=C(L.alto),tmp=new THREE.Color();
+  /* espejo en la orilla: lo que está a 3 km afuera copia el relieve y la foto de 3 km adentro; así en el límite el terreno sigue igual, y lejos se le suman cerros */
+  const refl=(v,l,h)=>cl(v>h?2*h-v:v<l?2*l-v:v,l,h),UV=new Float32Array(N*N*2);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=x0+i*st,z=z0+j*st,xm=refl(x,lo,hiX),zm=refl(z,loZ,hiZ),hE=Hs(xm,zm),d=Math.max(Math.abs(x-cx),Math.abs(z-cz))-h0;D[k]=d;UV[k*2]=(xm-a.x0)/a.size;UV[k*2+1]=1-(zm-a.z0)/a.size;let h;
+    if(d<=0)h=d<-1?hE-12:hE-1;
+    else if(E.mar&&hE<=.6)h=-18;
+    else{const r=(fbm(x/L.esc,z/L.esc,5,31)+1)/2,m=Math.pow(Math.max(0,r-.3)/.7,1.25)*L.amp*2.2;h=hE+(m-L.amp*.3)*sm(5000,26000,d);if(E.mar)h=Math.max(h,4);}
+    H[k]=h;const t=cl((h-hE)/(L.amp*1.6)+.35,0,1),w=(fbm(x/2500,z/2500,3,77)+1)/2;const w2=(fbm(x/600,z/600,2,93)+1)/2;tmp.copy(cB).lerp(cA,t).multiplyScalar(.78+.3*w+.16*w2);Co[k*3]=tmp.r;Co[k*3+1]=tmp.g;Co[k*3+2]=tmp.b;}
+  const P=new Float32Array(N*N*3);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i;P[k*3]=x0+i*st;P[k*3+1]=H[k];P[k*3+2]=z0+j*st;}
+  const idx=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*N+i;if(Math.max(D[k],D[k+1],D[k+N],D[k+N+1])<=0)continue;idx.push(k,k+N,k+1,k+1,k+N,k+N+1);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(Co,3));g.setAttribute('uv',new THREE.BufferAttribute(UV,2));g.setIndex(idx);g.computeVertexNormals();
+  const grp=new THREE.Group(),m=new THREE.Mesh(g,satTex?new THREE.MeshLambertMaterial({map:satTex}):new THREE.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;grp.add(m);
+  /* cortina bajo la orilla del relieve detallado: tapa las rendijas entre las dos rejillas */
+  {const S=suelo,M=S.n,Wv=[],Ix=[];const borde=[];for(let i=0;i<=M;i++)borde.push([i,0]);for(let j=1;j<=M;j++)borde.push([M,j]);for(let i=M-1;i>=0;i--)borde.push([i,M]);for(let j=M-1;j>0;j--)borde.push([0,j]);
+    borde.forEach(([i,j],q)=>{const x=S.x0+i*S.step,z=S.z0+j*S.step,h=S.h[j*(M+1)+i];Wv.push(x,h,z,x,h-400,z);});const nb=borde.length;for(let q=0;q<nb;q++){const a2=q*2,b2=((q+1)%nb)*2;Ix.push(a2,a2+1,b2,b2,a2+1,b2+1);}
+    const gc=new THREE.BufferGeometry();gc.setAttribute('position',new THREE.Float32BufferAttribute(Wv,3));gc.setIndex(Ix);gc.computeVertexNormals();grp.add(new THREE.Mesh(gc,new THREE.MeshLambertMaterial({color:C(L.bajo),side:THREE.DoubleSide})));}
+  falda={x0,z0,st,n,h:H,borde:E.mar?-18:E.base};return grp;}
+function crestasLejanas(E,a,L){const g=new THREE.Group(),cx=a.x0+a.size/2,cz=a.z0+a.size/2,y0=E.mar?0:E.base,h0=a.size/2;
+  /* ¿hay tierra detrás en ese rumbo? (en escenarios de mar las cordilleras no salen del agua) */
+  const T=64,tierra=new Float32Array(T+1);for(let s=0;s<=T;s++){const th=s/T*2*PI;let c=0;for(const rr of[h0+9000,h0+22000,h0+36000]){if(alturaFuera(cx+Math.sin(th)*rr,cz-Math.cos(th)*rr)>2)c++;}tierra[s]=E.mar?c/3:1;}
+  const tie=th=>{const f=(th/(2*PI))*T,i=Math.floor(f),u=f-i;return tierra[i%(T+1)]*(1-u)+tierra[(i+1)%(T+1)]*u;};
+  L.crestas.forEach((col,k)=>{const R=[50000,72000,96000][k],Hm=L.altos[k],W=2048,Hc=256,cv=document.createElement('canvas');cv.width=W;cv.height=Hc;const c=cv.getContext('2d');c.fillStyle=col;c.beginPath();c.moveTo(0,Hc);
+    const ys=[];for(let i=0;i<=W;i++){const u=i/W,th=u*2*PI;const r1=(fbm(u*14+k*9.7,k*2.3,6,41+k)+1)/2,r2=1-Math.abs(fbm(u*40+k*3.1,k*5.7,4,61+k));let y=.12+.88*Math.pow(r1*.7+r2*.3,1.8)*1.25;y=cl(y,0,1);
+      if(L.pico&&k===L.pico.k){const dr=((u*360-L.pico.rumbo)%360+540)%360-180,p=1-Math.abs(dr)/L.pico.ancho;if(p>0)y=Math.max(y,.18+.82*Math.pow(p,.85));}
+      y*=sm(.15,.8,tie(th));ys.push(y);c.lineTo(i,Hc*(1-.98*y));}
+    c.lineTo(W,Hc);c.closePath();c.fill();
+    {/* bruma: la falda de cada cordillera se pierde en el color de la niebla */c.globalCompositeOperation='source-atop';const gr=c.createLinearGradient(0,0,0,Hc),nb=E.cielo.niebla;gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.45,nb+'00');gr.addColorStop(1,nb);c.fillStyle=gr;c.fillRect(0,0,W,Hc);c.globalCompositeOperation='source-over';}
+    if(L.pico&&k===L.pico.k){/* nieve en la cumbre del volcán (al oeste de Veracruz) */c.globalCompositeOperation='source-atop';c.fillStyle='#e9eef3';const i0=Math.floor((L.pico.rumbo-L.pico.ancho)/360*W),i1=Math.ceil((L.pico.rumbo+L.pico.ancho)/360*W);c.fillRect(i0,0,i1-i0,Hc*.27);c.globalCompositeOperation='source-over';}
+    const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;
+    /* el cilindro va con la cara interior hacia la cámara: la textura se recorre al revés, así que se voltea para que el rumbo coincida */t.repeat.x=-1;t.offset.x=1;
+    const geo=new THREE.CylinderGeometry(R,R,Hm,256,1,true);geo.rotateY(PI);
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false,side:THREE.BackSide,depthWrite:false}));m.position.set(cx,y0+Hm/2-250,cz);m.renderOrder=-10-k;m.frustumCulled=false;g.add(m);});
+  return g;}
 function construirMundo(id){if(mundo){scene.remove(mundo);mundo.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
   ESC_ID=id;const E=ESC_ACT=ESC[id],q=CAL==='alta',T=TERRENO[id];
   if(!T.h){const b=atob(T.datos),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a16=new Int16Array(u.buffer),N0=T.n+1;T.h=new Float32Array(a16.length);
     for(let k=0;k<a16.length;k++)T.h[k]=a16[k]/2;limpiaRelieve(T.h,N0,E.mar,T.aguaSat,(E.aplana||[]).map(([la,lo,r,h])=>{const c=T.size/T.n,px=(lo-E.centro[1])*D2R*R_T*Math.cos(E.centro[0]*D2R),pz=-(la-E.centro[0])*D2R*R_T;return[(px+T.size/2)/c,(pz+T.size/2)/c,r/c,h];}));if(E.relieve)E.relieve(T.h,N0,T.size/T.n);
-    for(let j=0;j<N0;j++)for(let i=0;i<N0;i++){const k=j*N0+i;let h=T.h[k];if(E.mar){h=Math.max(h,-300);if(h<=.6)h=Math.min(h-3,-3);}const e=Math.min(i,j,N0-1-i,N0-1-j)/N0;T.h[k]=mix(E.base,h,sm(0,.04,e));}}
+    for(let j=0;j<N0;j++)for(let i=0;i<N0;i++){const k=j*N0+i;let h=T.h[k];if(E.mar){h=Math.max(h,-300);if(h<=.6)h=Math.min(h-3,-3);}T.h[k]=h;/* (5-dic, Jorge) sin bajar a la base en la orilla: el relieve sigue en la falda lejana */}}
   const pas=q?1:2,N=T.n/pas,st=T.size/N,N0=T.n+1,H=new Float32Array((N+1)*(N+1));for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)H[j*(N+1)+i]=T.h[j*pas*N0+i*pas];
   E.area={x0:-T.size/2,z0:-T.size/2,size:T.size};const a=E.area;suelo={n:N,step:st,x0:a.x0,z0:a.z0,h:H};if(E.mar)texProfundidad();
   const geo=new THREE.PlaneGeometry(a.size,a.size,N,N),pos=geo.attributes.position;
@@ -2153,7 +2195,8 @@ function construirMundo(id){if(mundo){scene.remove(mundo);mundo.traverse(o=>{if(
   let sat=null;if(satTex){satTex.dispose();satTex=null;}if(window.SATELITE&&SATELITE[id]){const pre=T.satImg,img=pre||new Image();sat=satTex=new THREE.Texture(img);if(pre)sat.needsUpdate=true;else{img.onload=()=>{sat.needsUpdate=true;};img.src=SATELITE[id];}sat.encoding=THREE.sRGBEncoding;sat.anisotropy=renderer.capabilities.getMaxAnisotropy();sat.minFilter=THREE.LinearMipmapLinearFilter;}
   mundo=new THREE.Group();scene.add(mundo);const tm=new THREE.Mesh(geo,sat?matTerreno(sat):new THREE.MeshLambertMaterial({color:C('#8a7a5c')}));tm.receiveShadow=true;mundo.add(tm);
   /* el plano de fondo y el del mar van teselados: con sólo dos triángulos de cientos de km la profundidad interpolada pierde precisión y el fondo llegaba a tapar el mar */
-  const out=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000,64,64),new THREE.MeshLambertMaterial({color:C(E.fuera||(E.mar?'#0e2a40':'#6a5842'))}));out.rotation.x=-PI/2;out.position.y=E.base-3;mundo.add(out);
+  const out=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000,64,64),new THREE.MeshLambertMaterial({color:C(E.fuera||(E.mar?'#0e2a40':'#6a5842'))}));out.rotation.x=-PI/2;out.position.y=E.mar?E.base-3:E.base-900;mundo.add(out);
+  {const L=LEJOS[id]||LEJOS.guanajuato;falda=null;mundo.add(construyeFalda(E,a,L));mundo.add(crestasLejanas(E,a,L));}
   if(E.mar){const w=new THREE.Mesh(new THREE.PlaneGeometry(400000,400000,128,128),agua=matAgua(E));w.rotation.x=-PI/2;w.renderOrder=2;mundo.add(w);}else agua=null;
   // cielo físico (modelo de Preetham)
   const sky=cielo=new THREE.Sky();sky.scale.setScalar(140000);sky.name='cielo';const su=sky.material.uniforms;su.turbidity.value=E.turbidez||6;su.rayleigh.value=E.rayleigh||1.6;su.mieCoefficient.value=.006;su.mieDirectionalG.value=.82;su.sunPosition.value.set(...E.sol).normalize();mundo.add(sky);
