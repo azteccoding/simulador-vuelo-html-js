@@ -93,6 +93,7 @@ Para orientarse, búsquense estos nombres con grep.
   - LB+RB: frenos de rueda.
   - B: aerofrenos (alterna). La sirena del Stuka solo suena con B puesto.
   - Stick derecho: giro fino.
+- **Tutorial (5-dic tarde):** termina con un ATERRIZAJE REAL guiado (aproximación → flaps → tren si es retráctil → descenso a 30 m sobre tierra, avisa si hay agua → bengala y contacto `tel.enSuelo` → frenar hasta <4 km/h). Fallar o chocar en cualquiera regresa al inicio del aterrizaje, cerca de donde ibas. La parte de combustible explica los dos tanques y tiene un paso propio para CAMBIAR DE TANQUE con el selector (`tut.lleno`). Se distinguen claro las dos emergencias: MOTOR APAGADO (sin humo, se vuelve a arrancar) y FALLA DE MOTOR / motor dañado (con humo, no se arranca; cerrar combustible). El suelo es aterrizable si la pendiente es < ~20° (ny ≥ 0.94 en fisica.js), tren abajo y descenso < vDescensoMaxMs.
 - **Tutorial:** `pasosTut` tiene 30 pasos. Guarda el avance en localStorage `cielos-tut`; `reanudaTut()` lo retoma después de estrellarse. Las velocidades de aterrizaje vienen de `vAterrizaje(id)` (1.3·Vs aproximación, 1.1·Vs toque). `consejo(txt,seg,clave)` muestra consejos que se desvanecen, y `consejosVuelo(dt)` vigila velocidad, descenso, motor y combustible.
 - **Ganchos de prueba:** `window.__sim` ofrece `ev(código)` (evalúa dentro del script), `tp(x,y,z,rumbo)`, `esc` (escenario activo) y `obstAlto`.
 

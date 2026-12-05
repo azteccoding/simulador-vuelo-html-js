@@ -190,7 +190,7 @@ footer{color:var(--soft);font-size:14.5px}
       <tr><td><b>Calidad</b></td><td>PC (alta) o ligera, para equipos modestos.</td></tr>
       <tr><td><b>Pantalla completa</b></td><td>Al cargar, el juego pregunta: "Pantalla completa" o "Seguir en ventana" (con el control, A sigue en ventana, porque los navegadores no dejan abrir pantalla completa desde el mando). Después puedes usar este botón del menú o F11. Para salir: Esc o F11 (Esc también pausa el vuelo).</td></tr>
       <tr><td><b>¡Despegar!</b></td><td>Empieza el vuelo. Si el escenario todavía se está cargando, el botón dice "Cargando escenario…" y no responde; espera a que vuelva a decir ¡Despegar!.</td></tr>
-      <tr><td><b>Tutorial</b></td><td>Vuelo guiado de unos 30 pasos (según el avión), del alabeo a la falla de motor y la práctica de aterrizaje. El avance se guarda por avión: si sales y vuelves, sigues donde ibas. Si te estrellas, sigues en el paso donde te quedaste. En la pausa, "Reiniciar tutorial" empieza de cero. Practica la falla de motor y la de combustible, incluye los pasos de aterrizaje con velocidad de aproximación (1.3 veces la de pérdida) y de contacto (1.1 veces), y sus consejos aparecen y se quitan solos.</td></tr>
+      <tr><td><b>Tutorial</b></td><td>Vuelo guiado de unos 30 pasos (según el avión), del alabeo a las emergencias, y termina con un aterrizaje de verdad guiado paso a paso hasta detenerte (ver sección 7). El avance se guarda por avión: si sales y vuelves, sigues donde ibas. Si te estrellas, sigues en el paso donde te quedaste. En la pausa, "Reiniciar tutorial" empieza de cero. Practica la falla de motor y la de combustible, incluye los pasos de aterrizaje con velocidad de aproximación (1.3 veces la de pérdida) y de contacto (1.1 veces), y sus consejos aparecen y se quitan solos.</td></tr>
       <tr><td><b>Probar control</b></td><td>Muestra en vivo cada botón y eje, y permite asignar funciones. Se guarda en el navegador.</td></tr>
     </tbody></table>
   </div>
@@ -425,7 +425,7 @@ footer{color:var(--soft);font-size:14.5px}
     <h2>Tu primer vuelo</h2>
     <p>Empiezas ya en el aire, a 90% de la velocidad de crucero y con el acelerador al 75%. Elige la <b>Avioneta Halcón 222</b> y el <b>Puerto de Veracruz</b>: aire denso, mar plano y un avión dócil.</p>
     <ol class="lista" style="--rojo:var(--azul)">
-      <li>Haz el <b>Tutorial</b> del menú una vez. Te pide cada mando (incluido el modo mirar), provoca una pérdida, una falla de motor y una de combustible, practica en el aire la aproximación y la recogida, y marca cada paso cuando lo cumples.</li>
+      <li>Haz el <b>Tutorial</b> del menú una vez. Te pide cada mando (incluido el modo mirar), provoca una pérdida, una falla de motor y una de combustible, y termina con un aterrizaje real guiado. Marca cada paso cuando lo cumples.</li>
       <li>Fíjate en los <b>consejos</b> que aparecen solos en un recuadro azul con 💡 y se quitan solos a los pocos segundos (o antes, si tocas la × o cualquier parte de su caja): avisan si vas muy rápido cerca del suelo, si bajas demasiado fuerte antes de tocar, si se paró el motor o si el tanque está por vaciarse.</li>
       <li>Para virar: inclina con el stick, y cuando el avión esté inclinado <b>jala un poco</b> para que el morro no caiga. Sin jalar, un avión inclinado pierde altura.</li>
       <li>Usa el compensador (<span class="k">Cruceta ↑ ↓</span>) hasta que el avión mantenga la altitud con el stick suelto.</li>
@@ -455,6 +455,17 @@ footer{color:var(--soft);font-size:14.5px}
       <tr><td>Avioneta Halcón 222</td><td class="n">110 km/h</td><td class="n">90 km/h</td></tr>
     </tbody></table></div>
     <p style="margin-top:12px"><b>Dónde empiezas.</b> En Baja California Sur, todos los aviones salen volando sobre la Carretera Federal 1, alineados con ella rumbo al noroeste y a unos 450 m sobre el suelo: la carretera sirve de pista para practicar.</p>
+    <h3 style="margin-top:22px">El aterrizaje del tutorial</h3>
+    <p>El tutorial termina aterrizando de verdad, guiado paso a paso:</p>
+    <ol class="lista">
+      <li>Velocidad de <b>aproximación</b>: 1.3 veces la de pérdida.</li>
+      <li><b>Flaps</b> abajo (si el avión los tiene).</li>
+      <li><b>Tren</b> abajo (solo en el Sol Naciente y el Tigre Azteca, que lo guardan).</li>
+      <li>Desciende hasta <b>30 m sobre el suelo</b>, sobre tierra. El juego te avisa si hay agua debajo.</li>
+      <li><b>Bengala</b> (la recogida): levanta suavemente el morro y toca a la velocidad de <b>contacto</b>, 1.1 veces la de pérdida.</li>
+      <li><b>Frena</b> hasta detenerte (<span class="k">LB</span> + <span class="k">RB</span>, o <span class="k">B</span>).</li>
+    </ol>
+    <p>Sirve cualquier terreno plano (menos de unos 20° de pendiente) o una carretera; nunca agua ni edificios. Si fallas o te estrellas, vuelves al inicio del aterrizaje cerca de donde ibas. Al final, el tutorial explica cómo volver a despegar.</p>
     <h3 style="margin-top:22px">Dónde aterrizar en cada escenario</h3>
     <p>Las vías aterrizables salen en <b>amarillo</b> en el minimapa. Los edificios, puentes y monumentos son sólidos: si chocas con ellos, te estrellas.</p>
     <ul>
@@ -474,14 +485,25 @@ footer{color:var(--soft);font-size:14.5px}
     <div><b>B · Mejor campo</b>Elige ya dónde aterrizar dentro de tu alcance, contra el viento, sin contar con que el motor vuelva.</div>
     <div><b>C · Lista</b>Solo entonces intenta rearrancar, paso por paso.</div>
   </div>
+  <h3 style="margin-top:26px">Dos emergencias distintas: no las confundas</h3>
+  <div class="cols">
+    <div style="border-left:4px solid var(--azul);padding-left:14px">
+      <p><b>MOTOR APAGADO (sin humo).</b> El motor se paró, pero <b>no está roto</b>. Causas: tanque seleccionado vacío, selector en CERRADO, falla de magneto o hielo en el carburador. <b>Sí se vuelve a arrancar</b>: sigue la lista de emergencia (<span class="k">BACK</span> o <span class="k">Tab</span>) y el procedimiento de rearranque de abajo.</p>
+    </div>
+    <div style="border-left:4px solid #c0392b;padding-left:14px">
+      <p><b>FALLA DE MOTOR / MOTOR DAÑADO (sale humo negro).</b> El motor está roto: por un aterrizaje duro o por exceso de G o de velocidad. <b>No se vuelve a arrancar</b> y no toques el arranque. Si hay humo, pon el selector en CERRADO para cortar el combustible al fuego. Baja a la velocidad de mejor planeo y aterriza.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">Combustible: dos tanques y un selector</h3>
+  <p>Cada avión tiene dos tanques: Izquierdo y Derecho en la Avioneta Halcón 222, ala izquierda y ala derecha en el Halcón de Picado, fuselaje y alas en el Sol Naciente y el Tigre Azteca, y principal y reserva en el Triplano Rojo. <b>El motor solo usa el tanque que marca el selector.</b> Si ese tanque se vacía, el motor se apaga aunque el otro esté lleno. Para seguir volando, cambia de tanque con el selector (<span class="k">Cruceta ←</span> en el control, <span class="k">V</span> en el teclado) y vuelve a arrancar. Nunca lo dejes en CERRADO, salvo que haya humo. El tutorial tiene un paso para practicarlo.</p>
   <div class="cols">
     <div>
       <h3>Por qué se para un motor en el juego</h3>
       <ul>
         <li><b>Tanque seleccionado vacío</b>: a los 2.5 segundos sin combustible el motor se apaga, aunque el otro tanque esté lleno.</li>
         <li><b>Selector en CERRADO</b>.</li>
-        <li><b>Aterrizaje duro</b> (más de 3.2 m/s): hélice o tomas de aire dañadas. No se rearranca.</li>
-        <li><b>Daño estructural</b> por exceso de G o de velocidad: motor dañado.</li>
+        <li><b>Aterrizaje duro</b> (más de 3.2 m/s): hélice o tomas de aire dañadas. Es falla con humo: no se rearranca.</li>
+        <li><b>Daño estructural</b> por exceso de G o de velocidad: motor dañado, con humo. No se rearranca.</li>
         <li><b>Fallas de práctica</b>: magneto, hielo en el carburador o ave (o pulsa <span class="k">O</span>). Se rearrancan.</li>
       </ul>
       <h3>Rearranque de un motor de pistón con arrancador</h3>
