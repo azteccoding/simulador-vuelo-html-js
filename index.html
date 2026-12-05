@@ -2359,7 +2359,7 @@ function pasosLista(){const S=SIS_AV[AV_ID],av=F.AVIONES[AV_ID],pist=av.tipoMoto
     if(pist)L.push({t:`Mezcla RICA (${k('mezcla')}).`,ok:sis.mezcla==='rica'||(tel&&tel.altitudM>2500)});
     if(av.tipoMotor==='reactor'){L.push({t:`Mantén ${S.vMolKmh} km/h o más para que el aire haga girar el compresor.`,ok:ias>=S.vMolKmh});L.push({t:'Acelerador a RALENTÍ.',ok:ctl.potencia<.1});L.push({t:`Encendido: mantén ${k('arranque')} unos 4 s.`,ok:sis.motor==='ok'});}
     else if(S.arranque==='molinete'){L.push({t:`Pica hasta ${S.vMolKmh} km/h para que el viento haga girar la hélice (molinete).`,ok:ias>=S.vMolKmh});L.push({t:'Acelerador a la mitad o menos.',ok:ctl.potencia<.55});L.push({t:`Magneto: mantén ${k('arranque')} 2 s.`,ok:sis.motor==='ok'});}
-    else{L.push({t:`Acelerador a ¼: 25% (vale entre 21% y 29%; ahora ${Math.round(ctl.potencia*100)}%).`,ok:Math.abs(ctl.potencia-.25)<=.04});L.push({t:`Magnetos AMBOS y arranque: mantén ${k('arranque')} 2 s.`,ok:sis.motor==='ok'});}}
+    else{L.push({t:`Acelerador a ¼: 25% (vale entre 21% y 29%; ahora ${Math.round(ctl.potencia*100)}%).`,ok:Math.abs(Math.round(ctl.potencia*100)-25)<=4});L.push({t:`Magnetos AMBOS y arranque: mantén ${k('arranque')} 2 s.`,ok:sis.motor==='ok'});}}
   if(av.tipoMotor==='reactor')L.push({t:'Si no enciende por debajo de 3,000 m sobre el terreno: en un caza real, eyección. Aquí, planea a la pista o al agua.',ok:null});
   L.push({t:`Si no arranca: aterrizaje forzoso. ${av.trenRetractil?'Tren ABAJO en terreno firme (arriba en agua o terreno blando). ':''}${av.flaps!==false?'Flaps completos solo cuando el campo sea seguro. ':''}Toca a la menor velocidad posible, alas niveladas, y frena.`,ok:null});
   return L;}
@@ -2579,14 +2579,14 @@ const tut={activo:false,i:0,t:0,ref:0,acc:0,cnt:0};
 const K=k=>NOM_MAP(k);
 function pasosTut(){const av=F.AVIONES[AV_ID],AL=()=>actitud().alabeo/D2R,IAS=()=>tel?tel.vIndicadaKmh||0:0,ALT=()=>estado?estado.pos[1]:0,vbg=vMejorPlaneo(AV_ID),P=[];
   P.push({t:()=>'Bienvenido al tutorial. Aprenderás los controles, la pérdida, las dos emergencias de motor (motor APAGADO, que se vuelve a arrancar, y motor DAÑADO con humo, que no) y a aterrizar. Por ahora solo vuela recto unos segundos.',ok:()=>tut.t>5});
-  P.push({t:()=>`Alabeo: inclina ${K('alabeo')} a la DERECHA unos 30° (vale entre 21° y 39°; ahora vas a ${Math.round(Math.abs(AL()))}°; mira la línea del horizonte).`,ok:()=>{const a=AL();if(Math.abs(a)>=21&&Math.abs(a)<=39){tut.lado=Math.sign(a);return true;}return false;}});
-  P.push({t:()=>`Ahora a la IZQUIERDA unos 30° (entre 21° y 39°; ahora vas a ${Math.round(Math.abs(AL()))}°).`,ok:()=>{const a=AL();return Math.abs(a)>=21&&Math.abs(a)<=39&&Math.sign(a)===-(tut.lado||1);}});
+  P.push({t:()=>`Alabeo: inclina ${K('alabeo')} a la DERECHA unos 30° (vale entre 21° y 39°; ahora vas a ${Math.round(Math.abs(AL()))}°; mira la línea del horizonte).`,ok:()=>{const a=AL(),r=Math.round(Math.abs(a));if(r>=21&&r<=39){tut.lado=Math.sign(a);return true;}return false;}});
+  P.push({t:()=>`Ahora a la IZQUIERDA unos 30° (entre 21° y 39°; ahora vas a ${Math.round(Math.abs(AL()))}°).`,ok:()=>{const a=AL(),r=Math.round(Math.abs(a));return r>=21&&r<=39&&Math.sign(a)===-(tut.lado||1);}});
   P.push({t:()=>'Centra el stick y nivela las alas (menos de 8°) durante 2 segundos.',ok:()=>(tut.acc+=Math.abs(AL())<8?tut.dt:0)>2});
   P.push({t:()=>'Cabeceo: JALA el stick izquierdo hacia ti (morro arriba) y sube unos 80 m.',ini:()=>tut.ref=ALT(),ok:()=>ALT()>tut.ref+70});
   P.push({t:()=>'EMPUJA el stick (morro abajo) y baja unos 60 m.',ini:()=>tut.ref=ALT(),ok:()=>ALT()<tut.ref-50});
   P.push({t:()=>`Pedales del timón: pisa ${K('timonIzq')} o ${K('timonDer')}. El morro gira a los lados sin inclinarse; sirven para coordinar los virajes.`,ok:()=>(tut.acc+=Math.abs(ctl.gui)>.3?tut.dt:0)>.8});
-  P.push({t:()=>`Acelerador: abre todo con ${K('potenciaMas')} hasta 100% (vale desde 96%; ahora ${Math.round(ctl.potencia*100)}%).`,ok:()=>ctl.potencia>=.96});
-  P.push({t:()=>`Ciérralo a la mitad con ${K('potenciaMenos')}: 50% (vale entre 46% y 54%; ahora ${Math.round(ctl.potencia*100)}%). Mantenlo ahí 1 segundo.`,ini:()=>tut.acc=0,ok:()=>(tut.acc=Math.abs(ctl.potencia-.5)<=.04?tut.acc+tut.dt:0)>1});
+  P.push({t:()=>`Acelerador: abre todo con ${K('potenciaMas')} hasta 100% (vale desde 96%; ahora ${Math.round(ctl.potencia*100)}%).`,ok:()=>Math.round(ctl.potencia*100)>=96});
+  P.push({t:()=>`Ciérralo a la mitad con ${K('potenciaMenos')}: 50% (vale entre 46% y 54%; ahora ${Math.round(ctl.potencia*100)}%). Mantenlo ahí 1 segundo.`,ini:()=>tut.acc=0,ok:()=>(tut.acc=Math.abs(Math.round(ctl.potencia*100)-50)<=4?tut.acc+tut.dt:0)>1});
   P.push({t:()=>`Compensador: mantén ${K('trimArriba')} o ${K('trimAbajo')}. Hace que el avión conserve la actitud sin que sostengas el stick.`,ok:()=>Math.abs(ctl.trim)>.05});
   P.push({t:()=>`Cámaras: pulsa ${K('camara')} hasta llegar a la cabina.`,ok:()=>camModo===1});
   P.push({t:()=>`Haz clic con el stick derecho (${K('modoMirar')}) para entrar al MODO MIRAR.`,ok:()=>modoMirar});
