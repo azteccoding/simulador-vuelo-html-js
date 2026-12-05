@@ -2628,7 +2628,7 @@ function pasosTut(){const av=F.AVIONES[AV_ID],AL=()=>actitud().alabeo/D2R,IAS=()
   P.push({t:()=>'Centra el stick y nivela las alas (menos de 8°) durante 2 segundos.',ok:()=>(tut.acc+=Math.abs(AL())<8?tut.dt:0)>2});
   /* (5-dic, Jorge) el triplano sube poco: con 80 m se quedaba sin velocidad antes de llegar; para él la meta es 40 m. Se muestra lo que llevas */
   const SUBE=AV_ID==='triplano'?40:80;
-  P.push({t:()=>`Cabeceo: JALA el stick izquierdo hacia ti (morro arriba) y sube unos ${SUBE} m (vale desde ${SUBE-10} m; llevas ${Math.max(0,Math.round(ALT()-tut.ref))} m). Jala suave: si levantas mucho el morro pierdes velocidad y dejas de subir.`,ini:()=>tut.ref=ALT(),ok:()=>Math.round(ALT()-tut.ref)>=SUBE-10});
+  P.push({t:()=>`Cabeceo: JALA el stick izquierdo hacia ti medio segundo: el morro sube sobre el horizonte. No hace falta subir más.`,ini:()=>tut.acc=0,ok:()=>(tut.acc+=ctl.cab*($('#optInv').checked?-1:1)>.3?tut.dt:0)>.5});/* (5-dic, Jorge) ya no se exige subir 80 m: basta con jalar la palanca */
   P.push({t:()=>`EMPUJA el stick (morro abajo) y baja unos 60 m (vale desde 50 m; llevas ${Math.max(0,Math.round(tut.ref-ALT()))} m).`,ini:()=>tut.ref=ALT(),ok:()=>Math.round(tut.ref-ALT())>=50});
   P.push({t:()=>`Pedales del timón: pisa ${K('timonIzq')} o ${K('timonDer')}. El morro gira a los lados sin inclinarse; sirven para coordinar los virajes.`,ok:()=>(tut.acc+=Math.abs(ctl.gui)>.3?tut.dt:0)>.8});
   P.push({t:()=>`Acelerador: abre todo con ${K('potenciaMas')} hasta 100% (vale desde 96%; ahora ${Math.round(ctl.potencia*100)}%).`,ok:()=>Math.round(ctl.potencia*100)>=96});
