@@ -2330,7 +2330,7 @@ function accion(a){if(!a)return;const av=F.AVIONES[AV_ID];
   else if(a==='lista'){sis.lista=!sis.lista;}
   else if(a==='falla'){fallaMotor(av.tipoMotor==='reactor'?'Apagado de llama (práctica): reencendido posible':'Falla de encendido (práctica): rearranque posible',false);}
   else if(a==='reiniciar'){nuevoEstado();}
-  else if(a==='pausa'){pausado=!pausado;$('#pausa').classList.toggle('hide',!pausado);$('#btnSalta').classList.toggle('hide',!tut.activo);if(pausado)enfoca($('#btnCont'));else document.activeElement&&document.activeElement.blur();}
+  else if(a==='pausa'){pausado=!pausado;pausaT=performance.now();$('#pausa').classList.toggle('hide',!pausado);$('#btnSalta').classList.toggle('hide',!tut.activo);if(pausado)enfoca($('#btnCont'));else document.activeElement&&document.activeElement.blur();}
   else if(a==='menu'){irMenu();}
   else if(a==='saltar'){saltaPaso();}
   else if(a==='ayuda')$('#ayuda').classList.toggle('hide');
@@ -2607,14 +2607,14 @@ function probar(){if($('#pCtl').classList.contains('hide'))return;requestAnimati
 addEventListener('gamepadconnected',()=>{if(!$('#pCtl').classList.contains('hide'))probar();});
 
 /* ============ MENÚS CON EL CONTROL: cruceta mueve, A selecciona, B regresa ============ */
-let navPrev=[];
+let navPrev=[];var pausaT=0;
 function contActivo(){for(const id of ['pCtl','pEmer','pFis'])if(!$('#'+id).classList.contains('hide'))return $('#'+id);if(pausado)return $('#pausa');if(chocado&&jugando)return $('#fin');if(!jugando)return $('#menu');return null;}
 function navMenus(){const p=leePad();if(!p)return;const b=i=>p.buttons[i]&&p.buttons[i].pressed&&!navPrev[i];const c=contActivo();
   if(c&&!asignando){const els=[...c.querySelectorAll('button,input,select')].filter(e=>e.offsetParent!==null&&!e.disabled);let i=els.indexOf(document.activeElement);
     if(els.length){if(b(12)||b(14)){i=i<=0?els.length-1:i-1;enfoca(els[i]);}else if(b(13)||b(15)){i=(i+1)%els.length;enfoca(els[i]);}}
     if(b(0)){const el=document.activeElement;if(el&&c.contains(el)){if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change'));}else el.click();clic();}else if(els[0])enfoca(els[0]);}
     if(b(1)){if(c.classList.contains('panel')){c.classList.add('hide');enfoca($('#btnIr'));}else if(c.id==='pausa')accion('pausa');}
-    if(b(9)&&c.id==='pausa')accion('pausa');}
+    /* (5-dic, Jorge) Start abría la pausa y en el mismo cuadro este menú la volvía a cerrar: solo cierra si ya estaba abierta */if(b(9)&&c.id==='pausa'&&performance.now()-pausaT>250)accion('pausa');}
   navPrev=p.buttons.map(x=>x.pressed);}
 function enfoca(el){if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});}
 
