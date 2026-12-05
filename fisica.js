@@ -602,22 +602,26 @@
     var vTot = Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]), kmh = Math.round(vTot * 3.6);
     pos[1] = hs + hTren; tel.altitudM = pos[1]; tel.alturaSobreSueloM = 0;
     // normal del terreno por diferencias finitas
-    var dx = fS(pos[0] + 2, pos[2]) - hs, dz = fS(pos[0], pos[2] + 2) - hs;
+    // (5-dic) diferencias centrales de 6 m: con 2 m hacia un solo lado, los pliegues del relieve y el
+    // escalón del borde de la carretera daban pendientes falsas que sumaban la velocidad horizontal
+    var dx = (fS(pos[0] + 6, pos[2]) - fS(pos[0] - 6, pos[2])) / 2, dz = (fS(pos[0], pos[2] + 6) - fS(pos[0], pos[2] - 6)) / 2;
     if (dx !== dx) dx = 0; if (dz !== dz) dz = 0;
-    var gx = dx / 2, gz = dz / 2, inv = 1 / Math.sqrt(1 + gx * gx + gz * gz), nx = -gx * inv, ny = inv, nz = -gz * inv;
+    var gx = dx / 6, gz = dz / 6, inv = 1 / Math.sqrt(1 + gx * gx + gz * gz), nx = -gx * inv, ny = inv, nz = -gz * inv;
     var vn = -(vel[0] * nx + vel[1] * ny + vel[2] * nz);          // velocidad de cierre normal al terreno
     if (ent.esAgua && ent.esAgua(pos[0], pos[2])) {
       return chocar(est, vn > 8 || vTot > 90 ? 'Impacto contra el agua a ' + kmh + ' km/h' : 'Amerizaje: este avión no flota');
     }
     if (vn < 0) return;                                          // rozando un terreno que se aleja: solo se corrige la altura
+    // en terreno casi plano (pendiente < 10 %) cuenta el descenso que marca el variómetro; en laderas, el cierre contra el suelo
+    var vBaja = vel[1] < 0 ? -vel[1] : 0, vd = ny >= 0.995 ? vBaja : vn;
     var qx = q[0], qy = q[1], qz = q[2], qw = q[3];
     var fx = -2 * (qx * qz + qy * qw), fy = -2 * (qy * qz - qx * qw), fz = -(1 - 2 * (qx * qx + qy * qy));   // morro en el mundo
     var r10 = 2 * (qx * qy + qz * qw), r11 = 1 - 2 * (qx * qx + qz * qz);
     var fh = Math.sqrt(fx * fx + fz * fz);
-    if (vn > 2.2 * av.vDescensoMaxMs || fh < 0.3) return chocar(est, 'Impacto contra el terreno a ' + kmh + ' km/h');
+    if (vd > 2.2 * av.vDescensoMaxMs || fh < 0.3) return chocar(est, 'Impacto contra el terreno a ' + kmh + ' km/h');
     if (ny < 0.94) return chocar(est, 'Impacto contra una ladera a ' + kmh + ' km/h');
     if (est.tren < 0.95) return chocar(est, 'Aterrizaje con tren arriba');
-    if (vn > av.vDescensoMaxMs) return chocar(est, 'Toma demasiado dura: ' + vn.toFixed(1) + ' m/s de descenso');
+    if (vd > av.vDescensoMaxMs) return chocar(est, 'Toma demasiado dura: ' + vd.toFixed(1) + (vd > vBaja + 1 ? ' m/s contra el suelo (el variómetro marcaba ' + vBaja.toFixed(1) + ' m/s, pero el terreno subía hacia ti)' : ' m/s de descenso') + '; el máximo es ' + av.vDescensoMaxMs.toFixed(1) + ' m/s');
     var hx = fx / fh, hz = fz / fh, pend = Math.atan(hx * gx + hz * gz), cabeceo = Math.asin(lim(fy, -1, 1)) - pend;
     var alabeo = Math.atan2(-r10, r11);
     if (alabeo > 0.26 || alabeo < -0.26) return chocar(est, 'Tocó tierra con un ala: demasiado alabeo');
