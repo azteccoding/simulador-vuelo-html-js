@@ -291,3 +291,17 @@ Para orientarse, búsquense estos nombres con grep.
 3. Arma una cinta con normales **hacia arriba**: altura `Hs+0.6` y polygonOffset negativo.
 4. Si el escenario no lo tiene, pon `carrAlto` igual a la altura de la cinta.
 5. Verifica que el minimapa la dibuje en amarillo y que aterrizar ahí no cuente como choque.
+
+## Stick derecho más suave (5-dic)
+- Giro fino: curva cuadrática `curva(v)=v*|v|`, alabeo `FINO_ALA=.16`, cabeceo `FINO=.25` (antes .35 lineal) y filtro propio `finoS` (dt*2.5). Stick izquierdo sin cambios.
+- Modo mirar (cabina/hélice): velocidad 0.9 / 0.7 rad/s (antes 2.2 / 1.6) con curva cuadrática y arranque/frenado suave `mirV` (dt*4).
+
+## Tutorial: tolerancias y progreso (5-dic)
+- Rangos cerrados sobre el valor MOSTRADO (Math.round): alabeo 30° = 21–39°, acelerador ≥96%, mitad 46–54% sostenido 1 s, lista de emergencia ¼ = 21–29%. Los textos muestran el valor en vivo.
+- Progreso por avión: localStorage 'cielos-tut-'+AV_ID ({av,i,k}, k = claveTut). Pausa → "Tutorial: ir al aterrizaje". Triplano: subir pide 40 m.
+
+## Toma de tierra (5-dic, e67562d)
+- contacto() mide la normal del terreno con diferencias centrales de 6 m; en suelo casi plano (<10 %) la toma dura se juzga con el vario; en lomas reales cuenta el cierre normal y el mensaje lo explica.
+
+## Ramas y entrega
+- Todo va directo a main. production = Netlify, solo cuando Jorge lo pide. Sin zips: los cambios se hacen directo en esta carpeta; después de cada cambio, compilar.bat.
