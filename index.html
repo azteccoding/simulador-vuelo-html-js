@@ -2359,7 +2359,7 @@ function pasosLista(){const S=SIS_AV[AV_ID],av=F.AVIONES[AV_ID],pist=av.tipoMoto
     if(pist)L.push({t:`Mezcla RICA (${k('mezcla')}).`,ok:sis.mezcla==='rica'||(tel&&tel.altitudM>2500)});
     if(av.tipoMotor==='reactor'){L.push({t:`Mantén ${S.vMolKmh} km/h o más para que el aire haga girar el compresor.`,ok:ias>=S.vMolKmh});L.push({t:'Acelerador a RALENTÍ.',ok:ctl.potencia<.1});L.push({t:`Encendido: mantén ${k('arranque')} unos 4 s.`,ok:sis.motor==='ok'});}
     else if(S.arranque==='molinete'){L.push({t:`Pica hasta ${S.vMolKmh} km/h para que el viento haga girar la hélice (molinete).`,ok:ias>=S.vMolKmh});L.push({t:'Acelerador a la mitad o menos.',ok:ctl.potencia<.55});L.push({t:`Magneto: mantén ${k('arranque')} 2 s.`,ok:sis.motor==='ok'});}
-    else{L.push({t:'Acelerador a ¼ (poco abierto).',ok:ctl.potencia<.55&&ctl.potencia>.05});L.push({t:`Magnetos AMBOS y arranque: mantén ${k('arranque')} 2 s.`,ok:sis.motor==='ok'});}}
+    else{L.push({t:`Acelerador a ¼: 25% (vale entre 21% y 29%; ahora ${Math.round(ctl.potencia*100)}%).`,ok:Math.abs(ctl.potencia-.25)<=.04});L.push({t:`Magnetos AMBOS y arranque: mantén ${k('arranque')} 2 s.`,ok:sis.motor==='ok'});}}
   if(av.tipoMotor==='reactor')L.push({t:'Si no enciende por debajo de 3,000 m sobre el terreno: en un caza real, eyección. Aquí, planea a la pista o al agua.',ok:null});
   L.push({t:`Si no arranca: aterrizaje forzoso. ${av.trenRetractil?'Tren ABAJO en terreno firme (arriba en agua o terreno blando). ':''}${av.flaps!==false?'Flaps completos solo cuando el campo sea seguro. ':''}Toca a la menor velocidad posible, alas niveladas, y frena.`,ok:null});
   return L;}
