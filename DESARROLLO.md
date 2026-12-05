@@ -305,3 +305,14 @@ Para orientarse, búsquense estos nombres con grep.
 
 ## Ramas y entrega
 - Todo va directo a main. production = Netlify, solo cuando Jorge lo pide. Sin zips: los cambios se hacen directo en esta carpeta; después de cada cambio, compilar.bat.
+
+## Horizontes (5-dic)
+- `construyeFalda(E,a,L)`: rejilla de `a.size/80` que se extiende 40 km más allá de la zona volable. En la orilla copia en espejo el relieve (`Hs`) y la foto satelital, así que en el límite el terreno sigue igual; lejos se le suman cerros con `fbm`. En escenarios de mar, el agua de la orilla sigue como agua (−18 m).
+- `alturaFuera(x,z)`: lo que devuelve `Hs` fuera de la rejilla detallada (interpola la falda), para que la física y la cámara vean el mismo suelo.
+- Cortina de 400 m bajo la orilla del relieve detallado, para tapar rendijas entre las dos rejillas.
+- `crestasLejanas(E,a,L)`: tres cilindros a 50, 72 y 96 km con siluetas de cordillera pintadas en canvas, cada vez más azuladas y con bruma al pie. Solo se levantan en los rumbos donde detrás hay tierra. Veracruz: crestas oscuras y el Pico de Orizaba nevado al oeste (rumbo 262°).
+- Parámetros por escenario en `LEJOS` (amplitud y escala de cerros, colores de suelo, colores y alturas de las crestas, pico).
+
+## Vario y toma de tierra en los textos (5-dic)
+- El vario de bajada siempre se escribe con signo − (−1.5, −3.2). `vAterrizaje(id)` da `aprox`, `toque`, `vvAprox` (senda de 3°), `vvToque` (mitad del máximo, sin pasar de 2) y `vvMax` (`vDescensoMaxMs`). Los consejos 'aterriza', 'rapido' y 'duro', el tutorial y la tabla del manual usan esas cifras.
+- Dos límites distintos: más fuerte que −3.2 al tocar daña la hélice o las tomas de aire en cualquier avión (`sistemas`); más fuerte que `vDescensoMaxMs` es choque (`fisica.js`, `contacto`).

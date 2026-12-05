@@ -621,7 +621,7 @@
     if (vd > 2.2 * av.vDescensoMaxMs || fh < 0.3) return chocar(est, 'Impacto contra el terreno a ' + kmh + ' km/h');
     if (ny < 0.94) return chocar(est, 'Impacto contra una ladera a ' + kmh + ' km/h');
     if (est.tren < 0.95) return chocar(est, 'Aterrizaje con tren arriba');
-    if (vd > av.vDescensoMaxMs) return chocar(est, 'Toma demasiado dura: ' + vd.toFixed(1) + (vd > vBaja + 1 ? ' m/s contra el suelo (el variómetro marcaba ' + vBaja.toFixed(1) + ' m/s, pero el terreno subía hacia ti)' : ' m/s de descenso') + '; el máximo es ' + av.vDescensoMaxMs.toFixed(1) + ' m/s');
+    if (vd > av.vDescensoMaxMs) return chocar(est, 'Toma demasiado dura: ' + (vd > vBaja + 1 ? 'golpeaste el suelo a ' + vd.toFixed(1) + ' m/s (el vario marcaba −' + vBaja.toFixed(1) + ', pero el terreno subía hacia ti)' : 'el vario marcaba −' + vd.toFixed(1) + ' m/s') + '; este avión aguanta hasta −' + av.vDescensoMaxMs.toFixed(1) + ' m/s');
     var hx = fx / fh, hz = fz / fh, pend = Math.atan(hx * gx + hz * gz), cabeceo = Math.asin(lim(fy, -1, 1)) - pend;
     var alabeo = Math.atan2(-r10, r11);
     if (alabeo > 0.26 || alabeo < -0.26) return chocar(est, 'Tocó tierra con un ala: demasiado alabeo');

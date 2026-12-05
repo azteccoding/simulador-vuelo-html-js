@@ -237,7 +237,7 @@ footer{color:var(--soft);font-size:14.5px}
         <tr><td><b>Velocidad indicada</b> (km/h)</td><td>La que siente el ala. Las velocidades de pérdida y de planeo de este manual son indicadas, a cualquier altitud.</td></tr>
         <tr><td><b>Horizonte artificial</b></td><td>Actitud: alabeo (inclinación) y cabeceo. El símbolo amarillo es tu avión; azul es cielo, café es tierra.</td></tr>
         <tr><td><b>Altímetro</b> (m sobre el nivel del mar)</td><td>Aguja larga: una vuelta cada 1,000 m. Aguja corta amarilla: una vuelta cada 10,000 m. En Guanajuato el suelo ya está a unos 2,000 m.</td></tr>
-        <tr><td><b>Variómetro</b> (m/s)</td><td>Cuánto subes o bajas. Para aterrizar, menos de 3 m/s de descenso.</td></tr>
+        <tr><td><b>Variómetro</b> (m/s)</td><td>Cuánto subes (+) o bajas (−). Para aterrizar, entre −1 y −2 m/s al tocar; nunca más fuerte que −3.</td></tr>
         <tr><td><b>Rumbo</b></td><td>Hacia dónde apunta el morro, de 000° a 359° (N, E, S, O).</td></tr>
         <tr><td><b>POT</b></td><td>Potencia real del motor. Se pone naranja con postcombustión.</td></tr>
       </tbody></table>
@@ -438,7 +438,7 @@ footer{color:var(--soft);font-size:14.5px}
     <p>El juego revisa la toma igual que un instructor exigente. Sobrevives si tocas tierra:</p>
     <table><tbody>
       <tr><td>Tren</td><td><b>Abajo</b> (el Sol Naciente y el Tigre Azteca lo suben; el aviso "¡Baja el tren!" te lo recuerda)</td></tr>
-      <tr><td>Descenso</td><td><b>Menos de 3 m/s</b>. Arriba de 3.2 m/s la hélice o las tomas de aire se dañan; el límite de choque es de 3.2 a 4.5 m/s según el avión</td></tr>
+      <tr><td>Descenso</td><td>Vario <b>entre 0 y −3 m/s</b> al tocar. Si marca más fuerte que <b>−3.2</b> (por ejemplo −3.5), la hélice o las tomas de aire se dañan; y si pasa del máximo de tu avión (de −3.2 a −4.5 según el avión, ver la tabla de abajo), te estrellas</td></tr>
       <tr><td>Alas</td><td><b>Niveladas</b>, menos de 15° de alabeo</td></tr>
       <tr><td>Morro</td><td>Ligeramente <b>arriba</b>, nunca de morro</td></tr>
       <tr><td>Terreno</td><td>Plano (menos de unos 20° de pendiente) y <b>firme</b>: el agua es un choque</td></tr>
@@ -446,13 +446,13 @@ footer{color:var(--soft);font-size:14.5px}
     </tbody></table>
     <p style="margin-top:12px">Secuencia: reduce potencia, baja flaps por etapas, alinea el avión lejos, mantén 1.3 veces la velocidad de pérdida en la aproximación y, a pocos metros del suelo, levanta suavemente el morro (la recogida) mientras cierras el acelerador. Ya en tierra, frena con <span class="k">LB</span> + <span class="k">RB</span> juntos (o con <span class="k">B</span>).</p>
     <h3>Velocidades de aterrizaje de cada avión</h3>
-    <p>Las mismas que usan el tutorial y los consejos del juego: <b>aproximación</b> a 1.3 veces la velocidad de pérdida y <b>contacto</b> con el suelo a 1.1 veces, con flaps si el avión los tiene. El <b>vario de aproximación</b> es el de una bajada suave de 3° a esa velocidad; antes de tocar, la bengala lo reduce al <b>vario de contacto</b>. Si al tocar el vario pasa del <b>máximo</b>, el avión se rompe.</p>
-    <div class="scroll"><table><thead><tr><th>Avión</th><th class="n">Aproximación</th><th class="n">Vario en aproximación</th><th class="n">Contacto</th><th class="n">Vario al tocar</th><th class="n">Vario máximo</th></tr></thead><tbody>
-      <tr><td>Triplano Rojo</td><td class="n">95 km/h</td><td class="n">−1.5 m/s</td><td class="n">80 km/h</td><td class="n">−1.5 m/s o menos</td><td class="n">3.2 m/s</td></tr>
-      <tr><td>Halcón de Picado</td><td class="n">145 km/h</td><td class="n">−2 m/s</td><td class="n">125 km/h</td><td class="n">−2 m/s o menos</td><td class="n">4.5 m/s</td></tr>
-      <tr><td>Sol Naciente</td><td class="n">135 km/h</td><td class="n">−2 m/s</td><td class="n">115 km/h</td><td class="n">−2 m/s o menos</td><td class="n">3.8 m/s</td></tr>
-      <tr><td>Tigre Azteca</td><td class="n">320 km/h</td><td class="n">−4.5 m/s</td><td class="n">270 km/h</td><td class="n">−2 m/s o menos</td><td class="n">4.0 m/s</td></tr>
-      <tr><td>Avioneta Halcón 222</td><td class="n">110 km/h</td><td class="n">−1.5 m/s</td><td class="n">90 km/h</td><td class="n">−2 m/s o menos</td><td class="n">3.5 m/s</td></tr>
+    <p>El vario marca + al subir y − al bajar; aquí todas las cifras son de bajada. Las mismas que usan el tutorial y los consejos del juego: <b>aproximación</b> a 1.3 veces la velocidad de pérdida y <b>contacto</b> con el suelo a 1.1 veces, con flaps si el avión los tiene. El <b>vario de aproximación</b> es el de una bajada suave de 3° a esa velocidad; antes de tocar, la bengala lo reduce al <b>vario de contacto</b>. Si al tocar el vario es más fuerte que el <b>máximo</b> (por ejemplo −3.5 cuando el máximo es −3.2), el avión se rompe. Además, en todos los aviones, tocar con el vario más fuerte que −3.2 daña la hélice o las tomas de aire aunque no te estrelles.</p>
+    <div class="scroll"><table><thead><tr><th>Avión</th><th class="n">Aproximación</th><th class="n">Vario en aproximación</th><th class="n">Contacto</th><th class="n">Vario al tocar</th><th class="n">Vario máximo (choque)</th></tr></thead><tbody>
+      <tr><td>Triplano Rojo</td><td class="n">95 km/h</td><td class="n">−1.5 m/s</td><td class="n">80 km/h</td><td class="n">−1.5 m/s (o más cerca de 0)</td><td class="n">−3.2 m/s</td></tr>
+      <tr><td>Halcón de Picado</td><td class="n">145 km/h</td><td class="n">−2 m/s</td><td class="n">125 km/h</td><td class="n">−2 m/s (o más cerca de 0)</td><td class="n">−4.5 m/s</td></tr>
+      <tr><td>Sol Naciente</td><td class="n">135 km/h</td><td class="n">−2 m/s</td><td class="n">115 km/h</td><td class="n">−2 m/s (o más cerca de 0)</td><td class="n">−3.8 m/s</td></tr>
+      <tr><td>Tigre Azteca</td><td class="n">320 km/h</td><td class="n">−4.5 m/s</td><td class="n">270 km/h</td><td class="n">−2 m/s (o más cerca de 0)</td><td class="n">−4.0 m/s</td></tr>
+      <tr><td>Avioneta Halcón 222</td><td class="n">110 km/h</td><td class="n">−1.5 m/s</td><td class="n">90 km/h</td><td class="n">−2 m/s (o más cerca de 0)</td><td class="n">−3.5 m/s</td></tr>
     </tbody></table></div>
     <p style="margin-top:12px"><b>Dónde empiezas.</b> En Baja California Sur, todos los aviones salen volando sobre la Carretera Federal 1, alineados con ella rumbo al noroeste y a unos 450 m sobre el suelo: la carretera sirve de pista para practicar.</p>
     <h3 style="margin-top:22px">El aterrizaje del tutorial</h3>
@@ -465,7 +465,7 @@ footer{color:var(--soft);font-size:14.5px}
       <li><b>Bengala</b> (la recogida): levanta suavemente el morro y toca a la velocidad de <b>contacto</b>, 1.1 veces la de pérdida, con el <b>vario de contacto</b> de la tabla.</li>
       <li><b>Frena</b> hasta detenerte (<span class="k">LB</span> + <span class="k">RB</span>, o <span class="k">B</span>).</li>
     </ol>
-    <p>Cuando bajas para aterrizar, un consejo del juego te recuerda las cifras de tu avión (velocidad y vario de aproximación, velocidad y vario al tocar, y el máximo). Si a menos de 25 m del suelo bajas a más del 80 % del máximo, otro consejo te pide la bengala. El tutorial usa las mismas cifras.</p>
+    <p>Cuando bajas para aterrizar, un consejo del juego te recuerda las cifras de tu avión (velocidad y vario de aproximación, velocidad y vario al tocar, y el máximo). Si a menos de 25 m del suelo el vario llega al 80 % del máximo (por ejemplo −2.6 con un máximo de −3.2), otro consejo te pide la bengala. El tutorial usa las mismas cifras.</p>
     <p>Sirve cualquier terreno plano (menos de unos 20° de pendiente) o una carretera; nunca agua ni edificios. Si fallas o te estrellas, vuelves al inicio del aterrizaje cerca de donde ibas. Al final, el tutorial explica cómo volver a despegar.</p>
     <h3 style="margin-top:22px">Dónde aterrizar en cada escenario</h3>
     <p>Las vías aterrizables salen en <b>amarillo</b> en el minimapa. Los edificios, puentes y monumentos son sólidos: si chocas con ellos, te estrellas.</p>
@@ -503,7 +503,7 @@ footer{color:var(--soft);font-size:14.5px}
       <ul>
         <li><b>Tanque seleccionado vacío</b>: a los 2.5 segundos sin combustible el motor se apaga, aunque el otro tanque esté lleno.</li>
         <li><b>Selector en CERRADO</b>.</li>
-        <li><b>Aterrizaje duro</b> (más de 3.2 m/s): hélice o tomas de aire dañadas. Es falla con humo: no se rearranca.</li>
+        <li><b>Aterrizaje duro</b> (vario más fuerte que −3.2 m/s al tocar): hélice o tomas de aire dañadas. Es falla con humo: no se rearranca.</li>
         <li><b>Daño estructural</b> por exceso de G o de velocidad: motor dañado, con humo. No se rearranca.</li>
         <li><b>Fallas de práctica</b>: magneto, hielo en el carburador o ave (o pulsa <span class="k">O</span>). Se rearrancan.</li>
       </ul>
@@ -700,8 +700,10 @@ footer{color:var(--soft);font-size:14.5px}
       <figcaption>El mismo perfil de ala con el flap en tres posiciones. Cuanto más baja el flap, más curva el ala: más sustentación y más resistencia.</figcaption>
       <h3 style="margin-top:28px">Vario (variómetro)</h3>
       <p>El vario, o indicador de velocidad vertical, dice <b>cuántos metros por segundo subes o bajas</b>. No dice a qué altura estás (eso es el altímetro), sino qué tan rápido cambia. La aguja arriba del cero es ascenso; abajo, descenso.</p>
-      <p><b>Por qué importa tanto.</b> Es el instrumento que te dice si una toma va a ser suave. Si tocas tierra bajando a más de unos 3 m/s, en el juego dañas la hélice o el tren, y por encima del límite de cada avión te estrellas. Lo ideal es tocar con 1 m/s o menos. También sirve en crucero: si está en cero con el stick suelto, el avión está bien compensado.</p>
-      <p><b>Cómo se usa.</b> Míralo junto con la velocidad. En la aproximación busca un descenso parejo de 2 a 4 m/s; en la recogida, justo antes de tocar, levanta un poco el morro y verás cómo baja hacia cero. Los aviones reales lo marcan en pies por minuto: 1 m/s son unos 200 ft/min.</p>
+      <p><b>El signo.</b> El vario marca <b>+ cuando subes y − cuando bajas</b>. Todas las cifras de aterrizaje de este manual y de los avisos del juego son de bajada, así que llevan signo −: −1.5 es bajar suave; si un avión tiene máximo −3.2, tocar a −3.5 ya es más fuerte de lo que aguanta, y tocar a −2 está bien. "Más fuerte" quiere decir más lejos del cero.</p>
+      <p><b>Por qué importa tanto.</b> Es el instrumento que te dice si una toma va a ser suave. Si tocas tierra con el vario más fuerte que unos −3 m/s, en el juego dañas la hélice o el tren, y si pasas del máximo de tu avión te estrellas. Lo ideal es tocar entre −1 y 0.</p>
+      <p><b>En pendiente.</b> El vario mide cuánto bajas respecto al aire, no respecto al suelo. En terreno plano (menos de 10 % de pendiente) el juego juzga la toma con lo que marca el vario. Si aterrizas en una loma que sube hacia ti, el suelo "te sale al encuentro" y el golpe es más fuerte que lo que marca el vario: a 130 km/h, una subida del 12 % suma unos 4 m/s. Por eso, aterriza en plano o cuesta abajo y nunca contra una subida; si chocas así, el aviso te dice cuánto marcaba el vario y con qué fuerza golpeaste el suelo. También sirve en crucero: si está en cero con el stick suelto, el avión está bien compensado.</p>
+      <p><b>Cómo se usa.</b> Míralo junto con la velocidad. En la aproximación busca un vario parejo de −1.5 a −2 m/s (−4.5 en el Tigre Azteca, que es mucho más rápido); en la recogida, justo antes de tocar, levanta un poco el morro y verás cómo baja hacia cero. Los aviones reales lo marcan en pies por minuto: 1 m/s son unos 200 ft/min.</p>
       <p><b>En el juego:</b> cuarta esfera del tablero de cabina y "Vario" en la barra de datos de la cámara de atrás.</p>
     </figure>
   </div>
