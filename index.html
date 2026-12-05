@@ -1259,8 +1259,9 @@ function texPropia(k){if(k in propias)return propias[k];const t=texArte(k,1);if(
   if(t.image.complete&&t.image.naturalWidth)c.needsUpdate=true;else t.image.addEventListener('load',()=>{c.needsUpdate=true;});return propias[k]=c;}
 /* cantera rosa para explanadas: la parte central de la imagen de la banqueta (sin sus guarniciones grises), repetible */
 let canteraTex=null;
-function texCantera(){if(canteraTex)return canteraTex;const t=texArte('banqueta');if(!t)return null;const c=document.createElement('canvas');c.width=384;c.height=1024;const x=c.getContext('2d');x.fillStyle='#b5837b';x.fillRect(0,0,384,1024);
-  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;const pinta=()=>{x.drawImage(t.image,64,0,384,1024,0,0,384,1024);tx.needsUpdate=true;};
+function texCantera(){if(canteraTex)return canteraTex;const t=texArte('banqueta');if(!t)return null;/* (5-dic, Jorge) antes se tomaba x 64–448 y solo 1024 de alto: entraba la guarnición gris y se cortaban losas, y al repetir se veían rayas rectas iguales. Ahora va de junta a junta (x 100–792 de 887) y todo el alto */
+  const c=document.createElement('canvas');c.width=512;c.height=1312;const x=c.getContext('2d');x.fillStyle='#b5837b';x.fillRect(0,0,512,1312);
+  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;const pinta=()=>{const W=t.image.naturalWidth||t.image.width,H=t.image.naturalHeight||t.image.height;x.drawImage(t.image,W*100/887,0,W*692/887,H,0,0,512,1312);tx.needsUpdate=true;};
   if(t.image.complete&&t.image.naturalWidth)pinta();else t.image.addEventListener('load',pinta);return canteraTex=tx;}
 /* losa que sigue el relieve (las plazas de Guanajuato van en pendiente): alt(x,z) da la altura del suelo en coordenadas del grupo */
 function losa(p,w,d,tex,ru,rv,x,dy,z,col,alt){const nx=Math.max(1,Math.ceil(w/3)),nz=Math.max(1,Math.ceil(d/3)),g=new THREE.PlaneGeometry(w,d,nx,nz),uv=g.attributes.uv,ps=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*ru,uv.getY(i)*rv);g.rotateX(-PI/2);
