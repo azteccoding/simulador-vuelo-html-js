@@ -2297,7 +2297,8 @@ function leePad(){const ps=navigator.getGamepads?navigator.getGamepads():[];for(
 const zm=v=>Math.abs(v)<.12?0:(v-Math.sign(v)*.12)/.88;
 function valEje(p,m){if(!m)return 0;if(m.eje!=null)return zm(p.axes[m.eje]||0)*(m.inv?-1:1);if(m.boton!=null){const b=p.buttons[m.boton];return b?b.value:0;}return 0;}
 function botonEn(p,m){return m&&m.boton!=null&&p.buttons[m.boton]&&p.buttons[m.boton].pressed;}
-const FINO=.35;
+const FINO=.25,FINO_ALA=.16;/* (5-dic, Jorge) stick derecho más suave: curva cuadrática, menos autoridad y filtro lento */
+const curva=v=>v*Math.abs(v);let finoS={x:0,y:0},mirV={x:0,y:0};
 function entrada(dt){const inv=$('#optInv').checked?-1:1;let cab=0,ala=0,gui=0,dp=0,mx=0,my=0;
   if(tec.ArrowUp||tec.KeyW)cab-=1;if(tec.ArrowDown||tec.KeyS)cab+=1;if(tec.ArrowLeft||tec.KeyA)ala-=1;if(tec.ArrowRight||tec.KeyD)ala+=1;if(tec.KeyQ)gui-=1;if(tec.KeyE)gui+=1;
   if(tec.ShiftLeft||tec.ShiftRight||tec.Equal||tec.NumpadAdd)dp+=1;if(tec.ControlLeft||tec.ControlRight||tec.Minus||tec.NumpadSubtract)dp-=1;
@@ -2306,7 +2307,7 @@ function entrada(dt){const inv=$('#optInv').checked?-1:1;let cab=0,ala=0,gui=0,d
   const p=leePad();
   if(p){ala+=valEje(p,MAPEO.alabeo);cab+=valEje(p,MAPEO.cabeceo);
     /* stick derecho: giro fino (35 % de autoridad) salvo en modo mirar, que solo existe en cabina y hélice */
-    const rx=valEje(p,MAPEO.mirarX),ry=valEje(p,MAPEO.mirarY);if(modoMirar&&camModo>0){mx-=rx;my-=ry;}else{ala+=rx*FINO;cab+=ry*FINO;}
+    const rx=valEje(p,MAPEO.mirarX),ry=valEje(p,MAPEO.mirarY);const fr=Math.min(1,dt*2.5);if(modoMirar&&camModo>0){mx-=curva(rx);my-=curva(ry);finoS.x+=(0-finoS.x)*fr;finoS.y+=(0-finoS.y)*fr;}else{finoS.x+=(curva(rx)*FINO_ALA-finoS.x)*fr;finoS.y+=(curva(ry)*FINO-finoS.y)*fr;}ala+=finoS.x;cab+=finoS.y;
     dp+=valEje(p,MAPEO.potenciaMas)-valEje(p,MAPEO.potenciaMenos);{const pi=botonEn(p,MAPEO.timonIzq),pd=botonEn(p,MAPEO.timonDer);/* los dos pedales a fondo = frenos de rueda, como en la cabina real */frenoPedal=pi&&pd;gui+=(pd?1:0)-(pi?1:0);}
     const mz=MAPEO.mezcla&&MAPEO.mezcla.boton,comparte=mz!=null&&MAPEO.arranque&&mz===MAPEO.arranque.boton,conMirar=mz!=null&&MAPEO.modoMirar&&mz===MAPEO.modoMirar.boton;
     const pul={flaps:'flaps',frenos:'frenos',tren:'tren',selector:'selector',bomba:'bomba',mezcla:'mezcla',modoMirar:'modoMirar',lista:'lista',pausa:'pausa'};if(comparte||conMirar)delete pul.mezcla;if(conMirar)delete pul.modoMirar;
@@ -2318,7 +2319,7 @@ function entrada(dt){const inv=$('#optInv').checked?-1:1;let cab=0,ala=0,gui=0,d
   ctl.trim=cl(ctl.trim+tr*dt*.25,-.5,.5);ctl.arranque=arr;
   cab=cl(cab*inv,-1,1);ala=cl(ala,-1,1);gui=cl(gui,-1,1);
   const r=Math.min(1,dt*6);ctl.cab+=(cab-ctl.cab)*r;ctl.ala+=(ala-ctl.ala)*r;ctl.gui+=(gui-ctl.gui)*r;ctl.potencia=cl(ctl.potencia+dp*dt*.45,0,1);
-  if(camModo>0&&(mx||my)){mirar.x=cl(mirar.x+mx*dt*2.2,-2.6,2.6);mirar.y=cl(mirar.y+my*dt*1.6,-1,1);}}
+  {/* (5-dic, Jorge) giro de cámara en cabina y hélice más lento y sin tirones */const k=Math.min(1,dt*4);mirV.x+=(mx*.9-mirV.x)*k;mirV.y+=(my*.7-mirV.y)*k;if(camModo>0&&(Math.abs(mirV.x)>1e-4||Math.abs(mirV.y)>1e-4)){mirar.x=cl(mirar.x+mirV.x*dt,-2.6,2.6);mirar.y=cl(mirar.y+mirV.y*dt,-1,1);}}}
 
 /* ============ SISTEMAS: COMBUSTIBLE, MOTOR Y EMERGENCIAS ============
    Capacidades y consumos aproximados de fichas públicas (ver panel "Emergencias"). lph = litros/hora a plena potencia. */
