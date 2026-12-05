@@ -1272,6 +1272,101 @@ function losaPoli(p,pts,tex,su,sv,dy,alt,col){const n=pts.length;let cx=0,cz=0,a
   for(let k=0;k<K;k++)for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n,c=a+n,d=b+n;if(ar>0)I.push(a,b,c,b,d,c);else I.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,tex?new THREE.MeshLambertMaterial({map:tex}):M(col||'#b98f84'));p.add(m);return m;}
 /* altura del relieve vista desde un grupo colocado con pon() y girado sobre Y */
+/* (5-dic, Jorge) Cerro del Cubilete: santuario de Cristo Rey con su arte de ChatGPT. Domo de cantera en 3D (perfil sacado de la imagen de lado y las fotos proyectadas encima: el pórtico con las puertas hacia la plaza),
+   la estatua de bronce vista de frente, espalda, ambos lados y desde arriba; el anillo de techo rojo con celosía por fuera y arcada por dentro, la plaza, la escalinata al estacionamiento, el camino en zigzag con sus muros y las antenas del cerro vecino */
+function cubileteGto(g,Hs,c0){const PI=Math.PI,TX=(k,rep)=>texArte(k,rep);
+  /* cima real: el punto más alto cerca del hito */let cx=c0[0],cz=c0[1],hm=-1e9;for(let dx=-120;dx<=120;dx+=10)for(let dz=-120;dz<=120;dz+=10){const h=Hs(c0[0]+dx,c0[1]+dz);if(h>hm){hm=h;cx=c0[0]+dx;cz=c0[1]+dz;}}
+  const RP=60;let top=-1e9,bot=1e9;for(let a=0;a<6.28;a+=.2)for(let r=0;r<=RP;r+=10){const h=Hs(cx+Math.cos(a)*r,cz+Math.sin(a)*r);top=Math.max(top,h);bot=Math.min(bot,h);}top+=.4;
+  const o=new THREE.Group();o.position.set(cx,top,cz);o.rotation.y=PI;/* la plaza y el Cristo miran al oriente, hacia la ciudad */g.add(o);
+  const W=(x,z)=>{const c=Math.cos(o.rotation.y),s=Math.sin(o.rotation.y);return[cx+x*c+z*s,cz-x*s+z*c];};
+  const mat=(k,col,ex)=>{const t=TX(k,1);return new THREE.MeshLambertMaterial(Object.assign({map:t||null,color:t?'#ffffff':col},ex||{}));};
+  const esc=(geo,su,sv)=>{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*su,uv.getY(i)*sv);return geo;};
+  const lam=(m,i)=>{if(m.map){m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=i;}return m;};
+  /* muro vertical de piedra entre dos puntos (coordenadas del conjunto) */
+  const mMuro=lam(mat('cubilete-muro-contencion','#8d8270',{side:THREE.DoubleSide}),.12);
+  const mTalud=mat('cubilete-muro-contencion','#7d7262',{side:THREE.DoubleSide});mTalud.color.set('#c9a382');lam(mTalud,.3);
+  /* talud: de la orilla (x0,z0)-(x1,z1) a la altura y0, baja hacia afuera (lado derecho al ir de 0 a 1) hasta y1 */
+  const talud=(x0,z0,x1,z1,y0,y1)=>{const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,nx=-uz,nz=ux,d=(y0-y1)*.75,P=[x0-ux*d,y0,z0-uz*d,x1+ux*d,y0,z1+uz*d,x0-ux*d+nx*d,y1,z0-uz*d+nz*d,x1+ux*d+nx*d,y1,z1+uz*d+nz*d];
+    const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,(L+2*d)/7,0,0,d/7,(L+2*d)/7,d/7],2));gq.setIndex([0,2,1,1,2,3]);gq.computeVertexNormals();o.add(new THREE.Mesh(gq,mTalud));};
+  const muro=(x0,z0,x1,z1,y0,y1)=>{const L=Math.hypot(x1-x0,z1-z0),h=y0-y1,m=new THREE.Mesh(esc(new THREE.PlaneGeometry(L,h),L/6,h/6),mMuro);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);o.add(m);return m;};
+  /* explanada de la cima con su muro de contención */
+  /* el muro es de 7 m y abajo sigue un talud de roca que se pierde en el cerro (no una torre) */
+  const prof=top-bot+4,HM=7;{const gp=esc(new THREE.CylinderGeometry(RP,RP,HM,64,1,true),2*PI*RP/6,HM/6),m=new THREE.Mesh(gp,mMuro);m.position.y=-HM/2;o.add(m);
+    if(prof>HM){const rb=RP+(prof-HM)*1.3,gt=esc(new THREE.CylinderGeometry(RP,rb,prof-HM,64,1,true),2*PI*RP/7,(prof-HM)/7),mt=new THREE.Mesh(gt,mTalud);mt.position.y=-HM-(prof-HM)/2;o.add(mt);}}
+  {const t=new THREE.Mesh(esc(new THREE.CircleGeometry(RP,64),RP/2.5,RP/2.5),mat('gto-calle-adoquin','#9b8f80'));t.rotation.x=-PI/2;t.position.y=.02;o.add(t);
+   const p=new THREE.Mesh(esc(new THREE.CircleGeometry(36,64),6,6),mat('gto-plaza-abanico','#b0a490',{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));p.rotation.x=-PI/2;p.position.y=.06;o.add(p);}
+  /* anillo (herradura abierta al poniente del conjunto): celosía blanca por fuera, arcada por dentro, techo de teja roja con nervaduras blancas */
+  const RI=36,RE=50,HA=9,t0=5*PI/3,tl=5*PI/3;
+  {const mE=lam(mat('cubilete-muro-anillo','#efebe2'),.25),mI=lam(mat('cubilete-columnata','#efebe2',{side:THREE.BackSide}),.25),mT=lam(mat('cubilete-techo-rojo','#b5452f',{side:THREE.DoubleSide}),.15);
+   const ge=esc(new THREE.CylinderGeometry(RE,RE,HA,72,1,true,t0,tl),tl*RE/(HA*2),1),gi=esc(new THREE.CylinderGeometry(RI,RI,HA,72,1,true,t0,tl),tl*RI/(HA*2),1);
+   for(const [gg,mm] of [[ge,mE],[gi,mI]]){const m=new THREE.Mesh(gg,mm);m.position.y=HA/2;o.add(m);}
+   for(const [rt,rb] of [[43,RE+.6],[43,RI-.6]]){const m=new THREE.Mesh(esc(new THREE.CylinderGeometry(rt,rb,1.8,72,1,true,t0,tl),tl*43/6,1.3),mT);m.position.y=HA+.9;o.add(m);}
+   for(const rr of[RE+.5,RI-.5]){const m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.5,72,1,true,t0,tl),new THREE.MeshLambertMaterial({color:'#f2efe8',side:THREE.DoubleSide}));m.position.y=HA+.15;o.add(m);}
+   for(const th of[t0,t0+tl]){const b=new THREE.Mesh(esc(new THREE.BoxGeometry(.8,HA,RE-RI),(RE-RI)/(HA*2),1),mE);b.position.set(Math.sin(th)*43,HA/2,Math.cos(th)*43);b.rotation.y=th;o.add(b);}}
+  /* domo de cantera: torno con el perfil de la imagen de lado; cada cuarto lleva proyectada su foto (al frente, hacia la plaza, la del pórtico con las puertas) */
+  const PL=[[0,.498],[.031,.498],[.063,.476],[.125,.472],[.156,.471],[.188,.451],[.25,.426],[.282,.422],[.313,.411],[.344,.385],[.374,.357],[.407,.341],[.438,.342],[.501,.34],[.532,.328],[.562,.333],[.593,.32],[.626,.324],[.656,.308],[.687,.31],[.75,.292],[.781,.267],[.812,.257],[.844,.25],[.875,.237],[.906,.214],[.937,.181],[.969,.179],[1,.079],[1,0]],
+    PF=[[.406,.319],[.438,.301],[.469,.28],[.5,.256],[.531,.23],[.563,.234],[.594,.227],[.625,.231],[.657,.222],[.688,.221],[.72,.211],[.751,.205],[.78,.203],[.812,.186],[.843,.174],[.875,.169],[.906,.155],[.937,.131],[.969,.122],[1,.029]];
+  const HD=18,ASL=(ARTE_INFO.aspecto&&ARTE_INFO.aspecto['cristo-rey-base-lado'])||1.5657,WL=HD*ASL,DX=43;
+  const itp=(T,y)=>{if(y<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(y<=T[i][0]){const a=T[i-1],b=T[i],f=(y-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f;}return T[T.length-1][1];};
+  const hfF=y=>y>=.406?itp(PF,y):.319+(itp(PL,y)-.341)*(1.5657/1.996)*1.19;
+  const dome=new THREE.Group();dome.position.x=DX;o.add(dome);
+  {const N=64,tF=TX('cristo-rey-base'),tL=TX('cristo-rey-base-lado'),tC=TX('cristo-rey-cantera',1);
+   for(let q=0;q<4;q++){const dxq=Math.cos(q*PI/2),dzq=Math.sin(q*PI/2),fr=q===2,P=[],U=[],I=[],cols=N/4+1;
+     for(let i=0;i<PL.length;i++){const [yf,rf]=PL[i],r=rf*WL,y=yf*HD;
+       for(let j=0;j<cols;j++){const ph=q*PI/2-PI/4+(PI/2)*j/(cols-1),x=Math.cos(ph)*r,z=Math.sin(ph)*r;P.push(x,y,z);
+         const lat=x*dzq-z*dxq,s=r>1e-3?lat/r:0,hw=fr?hfF(yf):rf;U.push(.5+s*hw,yf);}}
+     for(let i=0;i<PL.length-1;i++)for(let j=0;j<cols-1;j++){const a=i*cols+j,b=a+1,c2=a+cols,d=c2+1;I.push(a,c2,b,b,c2,d);}
+     const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));gq.setIndex(I);gq.computeVertexNormals();
+     const t=fr?tF:tL,mm=new THREE.MeshLambertMaterial({map:t||tC||null,color:t||tC?'#ffffff':'#e3dccb',side:THREE.DoubleSide});lam(mm,.42);dome.add(new THREE.Mesh(gq,mm));}}
+  /* el Cristo de bronce: cuatro vistas, cada una por su lado (no se ven al revés), y la vista de arriba que aparece al sobrevolarlo */
+  const HC=23,ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||.5,yc=HD+HC/2-.3;
+  const cristo=new THREE.Group();cristo.position.set(DX,0,0);o.add(cristo);
+  for(const [k,ry] of [['cristo-rey-frente',-PI/2],['cristo-rey-espalda',PI/2],['cristo-rey-lado-izquierdo',0],['cristo-rey-lado-derecho',PI]]){const t=TX(k);if(!t)continue;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(HC*ap(k),HC),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5}));lam(m.material,.58);m.position.y=yc;m.rotation.y=ry;cristo.add(m);}
+  {const t=TX('cristo-rey-arriba');if(t){const w=HC*ap('cristo-rey-frente')*1.05,gA=new THREE.Group(),mA=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5,depthWrite:true});lam(mA,.58);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/ap('cristo-rey-arriba')),mA);m.rotation.x=-PI/2;gA.add(m);gA.position.y=HD+HC*.8;gA.rotation.y=-PI/2;cristo.add(gA);
+    const v=new THREE.Vector3();m.visible=false;dome.children[0].onBeforeRender=(r,s,cam)=>{m.getWorldPosition(v);const dy=cam.position.y-v.y,dh=Math.hypot(cam.position.x-v.x,cam.position.z-v.z);m.visible=dy>dh*1.4;};}}
+  if(!TX('cristo-rey-frente')){cy(cristo,4,5,20,'#5f513f',0,HD+10);bx(cristo,26,3,3,'#5f513f',0,HD+16);sp(cristo,2.6,'#5f513f',0,HD+22);}
+  /* escalinata del lado de afuera, del domo al estacionamiento, y el estacionamiento con coches y camiones */
+  const YE=-12,X0=RP,X1=RP+20,PX0=X1,PX1=128,PZ=46;
+  {const L=Math.hypot(X1-X0,YE),m=new THREE.Mesh(esc(new THREE.PlaneGeometry(16,L),2,L/7),lam(mat('cristo-rey-escalinata','#b3aa9a',{side:THREE.DoubleSide}),.15));m.rotation.order='YXZ';m.rotation.y=PI/2;m.rotation.x=-PI/2+Math.atan2(-YE,X1-X0);m.position.set((X0+X1)/2,YE/2+.05,0);o.add(m);
+    for(const s of[-1,1]){const b=bx(o,L,1.1,.6,'#e8e1d2',(X0+X1)/2,YE/2+.6,s*8.3);b.rotation.z=-Math.atan2(-YE,X1-X0);}
+    muro(X0-1,-8.6,X1,-8.6,0,YE-1);muro(X0-1,8.6,X1,8.6,0,YE-1);}
+  {const yb=bot-top-4,a=new THREE.Mesh(esc(new THREE.PlaneGeometry(PX1-PX0,PZ*2),(PX1-PX0)/8,PZ*2/8),mat('calle-asfalto','#4a4a48'));a.rotation.x=-PI/2;a.position.set((PX0+PX1)/2,YE,0);o.add(a);
+    const yM=YE-6;muro(PX0,-PZ,PX1,-PZ,YE,yM);muro(PX1,-PZ,PX1,PZ,YE,yM);muro(PX1,PZ,PX0,PZ,YE,yM);if(yM>yb){talud(PX1,-PZ,PX0,-PZ,yM+.5,yb);talud(PX1,PZ,PX1,-PZ,yM+.5,yb);talud(PX0,PZ,PX1,PZ,yM+.5,yb);}
+    /* barda de cantera blanca alrededor */for(const [x0,z0,x1,z1] of [[PX0,-PZ,PX1,-PZ],[PX1,-PZ,PX1,PZ],[PX1,PZ,PX0,PZ]]){const L=Math.hypot(x1-x0,z1-z0),b=bx(o,L,1,.5,'#e8e1d2',(x0+x1)/2,YE+.5,(z0+z1)/2);b.rotation.y=-Math.atan2(z1-z0,x1-x0);}
+    const r=rnd(1531),cols=['#c8c8c8','#f2f2f2','#2b2b2e','#8b1e1e','#1f3d7a','#9aa3ab','#5b5f63','#e0d6c0'],car=[],bus=[];
+    for(const xr of [PX0+10,PX0+24,PX0+38,PX0+52])for(let z=-PZ+5;z<=PZ-5;z+=3.4){if(Math.abs(z)<11&&xr<PX0+14)continue;if(r()<.3)continue;car.push([xr+(r()-.5)*.4,z,cols[Math.floor(r()*cols.length)]]);}
+    for(const z of[-30,-18])bus.push([PX1-8,z]);
+    const gB=new THREE.BoxGeometry(4.3,1,1.85),gC=new THREE.BoxGeometry(2.3,.75,1.6),iB=new THREE.InstancedMesh(gB,new THREE.MeshLambertMaterial({color:'#ffffff'}),car.length),iC=new THREE.InstancedMesh(gC,new THREE.MeshLambertMaterial({color:'#2a3138'}),car.length),m4=new THREE.Matrix4(),cc=new THREE.Color();
+    car.forEach(([x,z,col],i)=>{m4.makeTranslation(x,YE+.75,z);iB.setMatrixAt(i,m4);iB.setColorAt(i,cc.set(col));m4.makeTranslation(x-.2,YE+1.6,z);iC.setMatrixAt(i,m4);});o.add(iB,iC);
+    for(const [x,z] of bus){bx(o,3,3.2,11.5,'#f4f1ea',x,YE+1.9,z);bx(o,3.05,1,11,'#26323d',x,YE+2.6,z);}}
+  /* camino de subida: baja en espiral desde el estacionamiento y regresa con una curva cerrada (horquilla); va sobre muros de piedra donde el cerro cae */
+  const camino=[];{const pol=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r],A0=-.36,DA=3.3,RA=300,RH=14;
+    for(let t=0;t<=1;t+=.02)camino.push(pol(PX1+2+t*(RA-PX1-2),A0-t*DA));
+    const ae=A0-DA,ra=[Math.cos(ae),Math.sin(ae)],tg=[Math.sin(ae),-Math.cos(ae)],C=pol(RA+RH,ae);
+    for(let k=1;k<10;k++){const f=PI*k/10;camino.push([C[0]+RH*(-Math.cos(f)*ra[0]+Math.sin(f)*tg[0]),C[1]+RH*(-Math.cos(f)*ra[1]+Math.sin(f)*tg[1])]);}
+    for(let t=0;t<=1;t+=.02)camino.push(pol(RA+2*RH+t*300,ae+t*2.6));}
+  {const pts=densa(camino.map(p=>W(...p)),6),hw=4,P=[],U=[],I=[],PM=[],UM=[],IM=[];let acc=0,yr=-1e9;
+    for(let i=0;i<pts.length;i++){if(i>0){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);acc+=d;yr-=d*.3;}
+      const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,hc=Hs(pts[i][0],pts[i][1]);
+      const y=Math.max(yr,hc+.35);if(y===hc+.35&&yr<hc)yr=hc;
+      for(const s of[-1,1]){const x=pts[i][0]+nx*s*hw,z=pts[i][1]+nz*s*hw;P.push(x,Math.max(y,Hs(x,z)+.25),z);U.push(s<0?0:1,acc/8);
+        const yt=Math.max(y,Hs(x,z)+.25);PM.push(x,yt+.6,z,x,Math.min(yt-1,Hs(x,z)-2),z);UM.push(acc/6,(yt+.6)/6,acc/6,Math.min(yt-1,Hs(x,z)-2)/6);}
+      if(i>0){const k=(i-1)*2;I.push(k,k+1,k+2,k+1,k+3,k+2);const m=(i-1)*4;IM.push(m,m+1,m+4,m+1,m+5,m+4,m+2,m+3,m+6,m+3,m+7,m+6);}
+      if(i>0)carrSeg(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],hw+2);}
+    const mk=(P2,U2,I2,mm)=>{const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));gq.setIndex(I2);gq.computeVertexNormals();g.add(new THREE.Mesh(gq,mm));};
+    mk(P,U,I,mat('calle-asfalto','#4a4a48',{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));mk(PM,UM,IM,mMuro);}
+  /* antenas en el cerro vecino más alto */
+  {let ax=0,az=0,ah=-1e9;for(let a=0;a<6.28;a+=.1)for(let r=450;r<=1100;r+=50){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,h=Hs(x,z);if(h<=ah)continue;let cima=1;for(let b=0;b<6.28;b+=.785)if(Hs(x+Math.cos(b)*70,z+Math.sin(b)*70)>h)cima=0;if(cima){ah=h;ax=x;az=z;}}
+    const r=rnd(77);if(ah>-1e8)for(let k=0;k<3;k++){const x=ax+(r()-.5)*40,z=az+(r()-.5)*40,y=Hs(x,z),t=new THREE.Group(),H=34+r()*14;t.position.set(x,y,z);g.add(t);
+      for(let s=0;s<7;s++){const h0=H*s/7,h1=H*(s+1)/7,w0=2.2*(1-s/8),w1=2.2*(1-(s+1)/8);cy(t,w1,w0,H/7,s%2?'#f2f2f2':'#c2402c',0,(h0+h1)/2,0,0,PI/4,0,4);}
+      cy(t,.08,.08,6,'#888',0,H+3);bx(t,1.2,1.2,.3,'#dcdcdc',.8,H*.7,0);bx(t,4,3,4,'#d9d3c6',5,1.5,3);obst(x,z,4,4,0,y+H);}}
+  /* choques: domo y Cristo, anillo, explanada y estacionamiento */
+  {const [dx,dz]=W(DX,0);obst(dx,dz,30,30,0,top+HD*.8);obst(dx,dz,8,8,0,top+HD+HC);
+    for(let k=0;k<12;k++){const th=t0+tl*(k+.5)/12,[x,z]=W(Math.sin(th)*43,Math.cos(th)*43);obst(x,z,16,16,0,top+HA+1.5);}
+    for(const ry of[0,PI/4])obst(cx,cz,RP*1.414,RP*1.414,ry,top);const [px,pz]=W((PX0+PX1)/2,0);obst(px,pz,PX1-PX0,PZ*2,o.rotation.y,top+YE);}
+  return{c:[cx,cz],top,o};}
 function altDe(o,Hs){const c=Math.cos(o.rotation.y),s=Math.sin(o.rotation.y);return(x,z)=>Hs(o.position.x+x*c+z*s,o.position.z-x*s+z*c)-o.position.y;}
 let hojasTex=null;
 function texHojas(){if(hojasTex)return hojasTex;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=rnd(91);x.fillStyle='#2b4a1e';x.fillRect(0,0,256,256);
@@ -1567,7 +1662,7 @@ const ESC={
       for(const x of[-20,0,20]){bx(pp,3.2,.15,.7,'#6b4a32',x,2.05,33);bx(pp,3.2,.5,.12,'#6b4a32',x,2.4,33.4);for(const sx of[-1.4,1.4])bx(pp,.12,.6,.6,'#222',x+sx,1.7,33);}
       const tA=new THREE.Group();pp.add(tA);for(const [x,z] of [[-32,-20],[32,-20],[-34,10],[34,10]]){cy(tA,.3,.4,3,'#5a4130',x,3,z,0,0,0,6);sp(tA,2.6,'#3f5c2a',x,6.2,z,1.1,.9,1.1,1);}tA.visible=!texArte('arbol-almendro');
       });
-    this.cristo=[-11700,600];pon(this.cristo,cr=>{sp(cr,20,'#d8cfbd',0,6,0,1,.55,1);cy(cr,4,5,26,'#5f513f',0,28);bx(cr,34,4,4,'#5f513f',0,36);sp(cr,3.5,'#5f513f',0,44);cy(cr,7,8,4,'#d8cfbd',0,15);});
+    this.cristo=[-11700,600];if(texArte('cristo-rey-frente')){const cb=cubileteGto(g,Hs,this.cristo);this.cristo=cb.c;this.cubilete=cb;}else pon(this.cristo,cr=>{sp(cr,20,'#d8cfbd',0,6,0,1,.55,1);cy(cr,4,5,26,'#5f513f',0,28);bx(cr,34,4,4,'#5f513f',0,36);sp(cr,3.5,'#5f513f',0,44);cy(cr,7,8,4,'#d8cfbd',0,15);});
     this.presa=PR.c;this.PR=PR;PR.decora(aven,this.sol);
     {const AP=(ARTE_INFO.aspecto)||{},aP=PR.arboles||[];/* arbolado del paseo de la presa: laureles (la imagen del almendro, entonada en verde) y huizaches */
       plantasFijas(g,Hs,aP.filter(a=>a[5]<.62),texArteSinBlanco('arbol-almendro'),AP['arbol-almendro']||1.5,['#8fae7c','#c2d0a0'],q?this.sol:null);plantasFijas(g,Hs,aP.filter(a=>a[5]>=.62),texArte('arbol-huizache'),AP['arbol-huizache']||1.62,['#c9c7ae','#e2ddb4'],q?this.sol:null);}
@@ -1586,10 +1681,10 @@ const ESC={
           if(urbDens(x,z)<.32||Math.hypot(x-tun[0],z-tun[1])<64||PR.dist(x,z)<45||bocas.some(m=>Math.hypot(m[0]-x,m[1]-z)<7))continue;const jac=r3()<.3;
           pon2(x,z,jac?4.8+r3()*2:4.6+r3()*1.6,mix(Hs(p[0]+nx*5.4,p[1]+nz*5.4),Hs(p[0]+nx*11.8,p[1]+nz*11.8),.66)+1.1,jac);}}
       plantasFijas(g,Hs,la,tLa,AP['arbol-almendro']||1.52,['#6f9063','#b5c898'],q?this.sol:null);plantasFijas(g,Hs,ja,tJa,AP['arbol-huizache']||1.62,['#cfc6e2','#ffffff'],q?this.sol:null);this.arbPlazas={laureles:la.length,jacarandas:ja.length};}
-    arboles(g,Hs,q?2500:900,(x,z,h)=>h>2150&&Math.hypot(x,z)>2800,'#3d5a2a',7,r);arboles(g,Hs,q?1200:500,(x,z,h)=>h<1850,'#56702e',5,r);
+    arboles(g,Hs,q?2500:900,(x,z,h)=>h>2150&&Math.hypot(x,z)>2800&&Math.hypot(x-this.cristo[0],z-this.cristo[1])>175&&!enCarretera(x,z,6),'#3d5a2a',7,r);arboles(g,Hs,q?1200:500,(x,z,h)=>h<1850,'#56702e',5,r);
     /* (5-dic, Jorge) huizaches de 4 a 7 m en los cerros que rodean la ciudad y alrededor de la presa: imagen cruzada, sembrados en anillo alrededor del avión (así hay árboles por toda la sierra sin cargar cientos de miles).
        Nunca dentro de la mancha urbana, ni sobre la avenida, ni en el agua de la presa, ni pegados a una casa suelta o a un monumento; más tupidos en manchones y junto a la presa, ralos en lo empinado */
-    {const tHz=texArte('arbol-huizache'),av=this.avenida||[],[px,pz]=this.presa,hitos=[[...this.pipila,70],[...this.cristo,90]];
+    {const tHz=texArte('arbol-huizache'),av=this.avenida||[],[px,pz]=this.presa,hitos=[[...this.pipila,70],[...this.cristo,this.cubilete?175:90]];
       const dAv=(x,z)=>{let m=1e9;for(let i=0;i<av.length-1;i++){const ax=av[i][0],az=av[i][1];if(Math.abs(ax-x)>90)continue;const vx=av[i+1][0]-ax,vz=av[i+1][1]-az,t=cl(((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz),0,1);m=Math.min(m,Math.hypot(ax+vx*t-x,az+vz*t-z));}return m;};
       const dens=(x,z,h)=>{if(urbDens(x,z)>.13)return 0;const dp=Math.abs(x-px)<520&&Math.abs(z-pz)<520?PR.dist(x,z):999;if(dp<30)return 0;if(dAv(x,z)<16||enCarretera(x,z,8))return 0;
         for(const [hx,hz,hr] of hitos)if(Math.hypot(x-hx,z-hz)<hr)return 0;for(const [a,b] of [[0,0],[3,0],[-3,0],[0,3],[0,-3]])if(obstAlto(x+a,z+b)>-1e8)return 0;
