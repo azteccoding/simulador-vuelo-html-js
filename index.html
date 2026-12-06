@@ -2188,13 +2188,13 @@ const ESC={
        const cables=(A,B,PTS)=>{const span=Math.hypot(B[0]-A[0],B[2]-A[2]),sag=span*.025,ca=Math.cos(A[3]),sa=Math.sin(A[3]),cb=Math.cos(B[3]),sb=Math.sin(B[3]);
          for(const[ox,oy]of PTS){const ax=A[0]+ox*ca,az=A[2]-ox*sa,ay=A[1]+oy,bx=B[0]+ox*cb,bz=B[2]-ox*sb,by=B[1]+oy;let px=ax,py=ay,pz=az;for(let k=1;k<=10;k++){const t=k/10,x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=ay+(by-ay)*t-sag*4*t*(1-t);LV.push(px,py,pz,x,y,z);px=x;py=y;pz=z;}}};
        const fin=dist[dist.length-1];
-       if(texArte('poste-luz')){const H=10.5,W=H*ap('poste-luz',.1934),PT=[[(.05-.5)*W,.975*H],[(.95-.5)*W,.975*H],[0,.99*H]],LP=[];let s=200+rp()*600;
-         while(s<fin-300){const on=rp()<.55,Lz=1500+rp()*4500;if(on){const lado=rp()<.5?1:-1;let prev=null;for(let d=0;d<Lz&&s+d<fin-100;d+=56+rp()*10){const[cx,cz,i]=enS(s+d),[tx,tz]=tang(i),x=cx-tz*12*lado,z=cz+tx*12*lado,y=Hs(x,z);
+       if(texArte('poste-luz')){const H=10.5,W=H*ap('poste-luz',.1934),PT=[[(.05-.5)*W,.975*H],[(.95-.5)*W,.975*H],[0,.99*H]],LP=[];let s=200+rp()*600,nT=0;
+         while(s<fin-300){const on=rp()<.55&&nT++%5!==2/* (6-dic, Jorge) un poquito menos: se quita 1 de cada 5 tramos con postes; los demás siguen cambiando de acera */,Lz=1500+rp()*4500;if(on){const lado=rp()<.5?1:-1;let prev=null;for(let d=0;d<Lz&&s+d<fin-100;d+=56+rp()*10){const[cx,cz,i]=enS(s+d),[tx,tz]=tang(i),x=cx-tz*12*lado,z=cz+tx*12*lado,y=Hs(x,z);
              if(y<1.2||enCarretera(x,z,2)){prev=null;continue;}const p=[x,y-.2,z,Math.atan2(tx,tz)];LP.push(p);if(prev&&Math.hypot(p[0]-prev[0],p[2]-prev[2])<90)cables(prev,p,PT);prev=p;}}
            s+=Lz+300+rp()*2500;}
          inst('poste-luz',LP,W,H,0,1,0);inst('poste-luz',LP,W,H,.42,.58,PI/2);}
        if(texArte('torre-alta-tension')){const H=38,W=H*ap('torre-alta-tension',.2305),PT=[[(.15-.5)*W,.855*H],[(.85-.5)*W,.855*H],[(.03-.5)*W,.70*H],[(.97-.5)*W,.70*H],[0,.995*H]],LT=[],lado=-1;let prev=null;
-         for(let s=500;s<fin-500;s+=380+rp()*60){const[cx,cz,i]=enS(s),[tx,tz]=tang(i),off=240+Math.sin(s/2300)*60,x=cx-tz*off*lado,z=cz+tx*off*lado,y=Hs(x,z);
+         for(let s=500;s<fin-500;s+=460+rp()*70/* (6-dic, Jorge) ~20 % menos torres */){const[cx,cz,i]=enS(s),[tx,tz]=tang(i),off=240+Math.sin(s/2300)*60,x=cx-tz*off*lado,z=cz+tx*off*lado,y=Hs(x,z);
            if(y<1.2||enCarretera(x,z,120)){prev=null;continue;}const p=[x,y-.3,z,Math.atan2(tx,tz)];if(prev){const dx=x-prev[0],dz=z-prev[2],l=Math.hypot(dx,dz);if(l>700){prev=null;}else{p[3]=Math.atan2(dx/l,dz/l);prev[3]=prev[4]?Math.atan2((dx/l+prev[4][0])/2,(dz/l+prev[4][1])/2):Math.atan2(dx/l,dz/l);p[4]=[dx/l,dz/l];}}
            LT.push(p);prev=p;}
          for(let q=1;q<LT.length;q++){const A=LT[q-1],B=LT[q];if(B[4]&&Math.hypot(B[0]-A[0],B[2]-A[2])<700)cables(A,B,PT);}
