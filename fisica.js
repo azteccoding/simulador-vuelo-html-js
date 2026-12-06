@@ -621,7 +621,13 @@
     if (vd > 2.2 * av.vDescensoMaxMs || fh < 0.3) return chocar(est, 'Impacto contra el terreno a ' + kmh + ' km/h');
     if (ny < 0.94) return chocar(est, 'Impacto contra una ladera a ' + kmh + ' km/h');
     if (est.tren < 0.95) return chocar(est, 'Aterrizaje con tren arriba');
-    if (vd > av.vDescensoMaxMs) return chocar(est, 'Toma demasiado dura: ' + (vd > vBaja + 1 ? 'golpeaste el suelo a ' + vd.toFixed(1) + ' m/s (el vario marcaba −' + vBaja.toFixed(1) + ', pero el terreno subía hacia ti)' : 'el vario marcaba −' + vd.toFixed(1) + ' m/s') + '; este avión aguanta hasta −' + av.vDescensoMaxMs.toFixed(1) + ' m/s');
+    // (6-dic, Jorge) mensajes coherentes con lo que se ve en pantalla: el vario con su signo tal como lo marca el HUD (sin "−0.0"),
+    // y si el golpe vino de la ladera que sube (no del descenso) se dice así, con la pendiente, en vez de compararlo con el vario
+    if (vd > av.vDescensoMaxMs) {
+      var vMax = av.vDescensoMaxMs.toFixed(1), vy = vel[1], varioTxt = (vy < 0.05 && vy > -0.05) ? '0.0' : (vy < 0 ? '−' : '') + (vy < 0 ? -vy : vy).toFixed(1);
+      if (vd > vBaja + 1) return chocar(est, 'Chocaste contra la subida del terreno: tu vario marcaba ' + varioTxt + ' m/s, pero el suelo subía (pendiente de ' + Math.round(Math.sqrt(1 / (ny * ny) - 1) * 100) + ' %) y se te vino encima: el tren lo golpeó a ' + vd.toFixed(1) + ' m/s y solo aguanta ' + vMax + ' m/s. En terreno que sube, toca siguiendo la pendiente con el morro un poco arriba');
+      return chocar(est, 'Toma demasiado dura: tocaste con el vario en −' + vd.toFixed(1) + ' m/s y este avión aguanta hasta −' + vMax + ' m/s');
+    }
     var hx = fx / fh, hz = fz / fh, pend = Math.atan(hx * gx + hz * gz), cabeceo = Math.asin(lim(fy, -1, 1)) - pend;
     var alabeo = Math.atan2(-r10, r11);
     if (alabeo > 0.26 || alabeo < -0.26) return chocar(est, 'Tocó tierra con un ala: demasiado alabeo');
