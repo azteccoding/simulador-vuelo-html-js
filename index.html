@@ -1901,6 +1901,17 @@ const ESC={
         tO=new THREE.CanvasTexture(cv);tO.wrapS=THREE.ClampToEdgeWrapping;tO.wrapT=THREE.RepeatWrapping;tO.encoding=THREE.sRGBEncoding;tO.anisotropy=8;}else{tO.wrapT=THREE.RepeatWrapping;}
       cinta(oT?24:30,.42,new THREE.MeshLambertMaterial({map:tO,transparent:!oT,depthWrite:oT,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),oT?24:30);
       cinta(texArte('carretera-desierto')?16:HW*2,.6,new THREE.MeshLambertMaterial({map:tC,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),20);
+      /* (6-dic, Jorge) casas, chozas y un restaurante a los costados de la Transpeninsular, esporádicos y sin intervalos regulares: caja del tamaño de la fachada con su imagen de frente (y atrás) y de lado pegadas a las caras; frente hacia la carretera */
+      {const TC=[{f:'casita-block-frente',l:'casita-block-lado',H:3.6,col:'#9b968d',p:3},{f:'choza-frente',l:'choza-lado',H:3.8,col:'#d98a4e',p:3},{f:'choza-frente-2',l:'choza-lado-2',H:3.3,col:'#e2e2da',p:2},{f:'restaurante-frente',l:'restaurante-lado',H:6.5,col:'#bfa9bb',p:1,expl:1}].filter(t=>texArte(t.f)&&texArte(t.l));
+       if(TC.length){const rc=rnd(404),bolsa=[];TC.forEach(t=>{for(let i=0;i<t.p;i++)bolsa.push(t);});const asp=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1.6;
+        const carta=(gr,k,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:texArte(k),transparent:true,alphaTest:.5,emissive:'#ffffff',emissiveMap:texArte(k),emissiveIntensity:.25}));m.position.set(x,y,z);m.rotation.y=ry;gr.add(m);return m;};
+        let s=300+rc()*900,nR=0;while(s<dist[dist.length-1]-200){let i=0;while(i<dist.length-1&&dist[i+1]<s)i++;const [tx,tz]=tang(i),lado=rc()<.5?1:-1;let t=bolsa[Math.floor(rc()*bolsa.length)];if(t.expl&&nR>=2)t=TC[0];if(t.expl)nR++;
+          const H=t.H,W=H*asp(t.f),D=Math.min(W*.8,H*asp(t.l)),off=(t.expl?26:18)+D/2+rc()*(t.expl?8:30),x=P2[i][0]-tz*off*lado,z=P2[i][1]+tx*off*lado,y=Hs(x,z);
+          if(y>1.5&&!enCarretera(x,z,D/2+4)){const gr=new THREE.Group(),ry=Math.atan2(tz*lado,-tx*lado)+(rc()-.5)*.25;gr.position.set(x,y-.15,z);gr.rotation.y=ry;g.add(gr);
+            const hb=H*.72,cb=new THREE.Mesh(new THREE.BoxGeometry(W*.97,hb,D*.97),[new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:'#8d877c'}),new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:t.col})]);cb.position.y=hb/2;gr.add(cb);
+            carta(gr,t.f,W,H,0,H/2,D/2,0);carta(gr,t.f,W,H,0,H/2,-D/2,PI);carta(gr,t.l,D,D/asp(t.l),W/2,D/asp(t.l)/2,0,PI/2);carta(gr,t.l,D,D/asp(t.l),-W/2,D/asp(t.l)/2,0,-PI/2);
+            obst(x,z,W,D,ry,y+hb);}
+          s+=900+rc()*rc()*4200;}}}
       this.carretera={P:P2,dist};
       /* Terracería a Punta Conejo (trazo aproximado): sale de la Federal 1 por el punto más cercano y baja al suroeste, serpenteando entre cardones, hasta la playa del Pacífico. Con la Federal 1 (que toca la bahía de La Paz por El Centenario) completa el cruce de mar a mar por tierra. Aterrizable (8 m) */
       {const pc=geo('baja',24.075,-110.99);this.conejo=pc;let ib=0,db=1e18;P2.forEach((q2,i)=>{const dd=(q2[0]-pc[0])**2+(q2[1]-pc[1])**2;if(dd<db){db=dd;ib=i;}});
