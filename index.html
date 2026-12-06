@@ -1905,13 +1905,48 @@ const ESC={
       {const TC=[{f:'casita-block-frente',l:'casita-block-lado',H:3.6,col:'#9b968d',p:3},{f:'choza-frente',l:'choza-lado',H:3.8,col:'#d98a4e',p:3},{f:'choza-frente-2',l:'choza-lado-2',H:3.3,col:'#e2e2da',p:2},{f:'restaurante-frente',l:'restaurante-lado',H:6.5,col:'#bfa9bb',p:1,expl:1}].filter(t=>texArte(t.f)&&texArte(t.l));
        if(TC.length){const rc=rnd(404),bolsa=[];TC.forEach(t=>{for(let i=0;i<t.p;i++)bolsa.push(t);});const asp=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1.6;
         const carta=(gr,k,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:texArte(k),transparent:true,alphaTest:.5,emissive:'#ffffff',emissiveMap:texArte(k),emissiveIntensity:.25}));m.position.set(x,y,z);m.rotation.y=ry;gr.add(m);return m;};
+        /* (6-dic, Jorge) caminos de arena erosionada: de la carretera a cada casa y, a veces, de la casa hacia el desierto del interior; todos en una sola malla */
+        const VP=[],VU=[],VI=[],vereda=pts=>{if(pts.length<2)return;let d0=0;const b0=VP.length/3;for(let k=0;k<pts.length;k++){const a2=pts[Math.max(0,k-1)],b2=pts[Math.min(pts.length-1,k+1)];let dx=b2[0]-a2[0],dz=b2[1]-a2[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;if(k)d0+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);const w=(pts[k][2]||1.8)*1.3;
+            for(const sg of[-1,1]){const X=pts[k][0]-dz*w*sg,Z=pts[k][1]+dx*w*sg;VP.push(X,Hs(X,Z)+.5,Z);VU.push(sg<0?0:1,d0/9);}if(k){const q=b0+(k-1)*2;VI.push(q,q+1,q+2,q+1,q+3,q+2);}}};
+        const tramo=(x0,z0,x1,z1,amp)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.ceil(L/5)),nx=-(z1-z0)/(L||1),nz=(x1-x0)/(L||1),f1=rc()*6,out=[];for(let k=0;k<=n;k++){const t=k/n,w=Math.sin(t*PI)*(Math.sin(t*3.1+f1)*amp);out.push([x0+(x1-x0)*t+nx*w,z0+(z1-z0)*t+nz*w,1.5+Math.sin(t*9+f1)*.35]);}return out;};
         let s=300+rc()*900,nR=0;while(s<dist[dist.length-1]-200){let i=0;while(i<dist.length-1&&dist[i+1]<s)i++;const [tx,tz]=tang(i),lado=rc()<.5?1:-1;let t=bolsa[Math.floor(rc()*bolsa.length)];if(t.expl&&nR>=2)t=TC[0];if(t.expl)nR++;
           const H=t.H,W=H*asp(t.f),D=Math.min(W*.8,H*asp(t.l)),off=(t.expl?26:18)+D/2+rc()*(t.expl?8:30),x=P2[i][0]-tz*off*lado,z=P2[i][1]+tx*off*lado,y=Hs(x,z);
           if(y>1.5&&!enCarretera(x,z,D/2+4)){const gr=new THREE.Group(),ry=Math.atan2(tz*lado,-tx*lado)+(rc()-.5)*.25;gr.position.set(x,y-.15,z);gr.rotation.y=ry;g.add(gr);
             const hb=H*.72,cb=new THREE.Mesh(new THREE.BoxGeometry(W*.97,hb,D*.97),[new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:'#8d877c'}),new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:t.col}),new THREE.MeshLambertMaterial({color:t.col})]);cb.position.y=hb/2;gr.add(cb);
             carta(gr,t.f,W,H,0,H/2,D/2,0);carta(gr,t.f,W,H,0,H/2,-D/2,PI);carta(gr,t.l,D,D/asp(t.l),W/2,D/asp(t.l)/2,0,PI/2);carta(gr,t.l,D,D/asp(t.l),-W/2,D/asp(t.l)/2,0,-PI/2);
-            obst(x,z,W,D,ry,y+hb);}
-          s+=900+rc()*rc()*4200;}}}
+            obst(x,z,W,D,ry,y+hb);
+            {const dxr=Math.sin(ry),dzr=Math.cos(ry),fx=x+dxr*(D/2+1.5),fz=z+dzr*(D/2+1.5),rx=P2[i][0]-tz*9.5*lado,rz=P2[i][1]+tx*9.5*lado;vereda(tramo(rx+tx*(rc()-.5)*10,rz+tz*(rc()-.5)*10,fx,fz,2.5));
+             if(rc()<.4){let px=x-dxr*(D/2+2)+(rc()-.5)*W*.6,pz=z-dzr*(D/2+2),hd=Math.atan2(-dzr,-dxr)+(rc()-.5)*.8;const out=[[x+(rc()-.5)*W*.4-dxr*0,z,1.5]];out.length=0;out.push([fx+(rc()<.5?1:-1)*(W/2+2)*dzr,fz-(rc()<.5?1:-1)*(W/2+2)*dxr,1.5],[px+(W/2+2)*dzr,pz-(W/2+2)*dxr,1.5]);const Ld=300+rc()*1300;for(let d=0;d<Ld;d+=6){hd+=(rc()-.5)*.18;px+=Math.cos(hd)*6;pz+=Math.sin(hd)*6;if(Hs(px,pz)<1.5||enCarretera(px,pz,6))break;out.push([px,pz,1.4+Math.sin(d/37)*.3]);}vereda(out);}}}
+          s+=900+rc()*rc()*4200;}
+        if(VI.length){const cv=document.createElement('canvas');cv.width=128;cv.height=256;const x=cv.getContext('2d'),rr=rnd(58);x.fillStyle='#e3d3b3';x.fillRect(0,0,128,256);
+          for(let k=0;k<4000;k++){const v=rr();x.fillStyle=`rgba(${v<.5?150:225},${v<.5?122:208},${v<.5?88:172},${.2+rr()*.3})`;x.fillRect(rr()*128,rr()*256,1+rr()*2.5,1+rr()*2.5);}
+          for(const cx of[40,88])for(let y=0;y<256;y+=2){x.fillStyle='rgba(120,95,66,.42)';x.fillRect(cx-6+Math.sin(y/30)*2,y,12,2);}
+          const mk=document.createElement('canvas');mk.width=128;mk.height=256;const xm=mk.getContext('2d');for(let y=0;y<256;y++){const e1=8+Math.abs(Math.sin(y*.11)+Math.sin(y*.37))*12+rr()*5,e2=8+Math.abs(Math.sin(y*.13+2)+Math.sin(y*.29))*12+rr()*5,gr=xm.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(e1/128,'rgba(0,0,0,.95)');gr.addColorStop(1-e2/128,'rgba(0,0,0,.95)');gr.addColorStop(1,'rgba(0,0,0,0)');xm.fillStyle=gr;xm.fillRect(0,y,128,1);}x.globalCompositeOperation='destination-in';x.drawImage(mk,0,0);
+          const tV=new THREE.CanvasTexture(cv);tV.wrapT=THREE.RepeatWrapping;tV.encoding=THREE.sRGBEncoding;tV.anisotropy=8;
+          const gv=new THREE.BufferGeometry();gv.setAttribute('position',new THREE.Float32BufferAttribute(VP,3));gv.setAttribute('uv',new THREE.Float32BufferAttribute(VU,2));gv.setIndex(VI);gv.computeVertexNormals();
+          const mv=new THREE.Mesh(gv,new THREE.MeshLambertMaterial({map:tV,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));mv.renderOrder=1;g.add(mv);}}}
+      /* (6-dic, Jorge) postes de luz en algunos tramos de la Transpeninsular (a un lado, cada ~60 m) y una línea de torres de alta tensión más adentro; los cables (catenarias colgando) se dibujan aquí */
+      if(texArte('poste-luz')||texArte('torre-alta-tension')){const rp=rnd(707),LV=[],ap=(k,d)=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||d;let iS=0;
+       const enS=s=>{while(iS<dist.length-2&&dist[iS+1]<s)iS++;while(iS>0&&dist[iS]>s)iS--;const f=Math.max(0,Math.min(1,(s-dist[iS])/((dist[iS+1]-dist[iS])||1)));return[P2[iS][0]+(P2[iS+1][0]-P2[iS][0])*f,P2[iS][1]+(P2[iS+1][1]-P2[iS][1])*f,iS];};
+       const inst=(k,L,W,H,u0,u1,dr)=>{if(!L.length)return;const ge=new THREE.PlaneGeometry(W*(u1-u0),H);ge.translate(0,H/2,0);const uv=ge.attributes.uv;for(let q=0;q<uv.count;q++)uv.setX(q,u0+(u1-u0)*uv.getX(q));
+         const im=new THREE.InstancedMesh(ge,new THREE.MeshLambertMaterial({map:texArte(k),transparent:true,alphaTest:.5,side:THREE.DoubleSide,emissive:'#ffffff',emissiveMap:texArte(k),emissiveIntensity:.25}),L.length),o=new THREE.Object3D();
+         L.forEach((p,q)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3]+dr,0);o.updateMatrix();im.setMatrixAt(q,o.matrix);});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;g.add(im);};
+       /* une dos postes/torres con cables que cuelgan (comba = 2.5 % del claro) */
+       const cables=(A,B,PTS)=>{const span=Math.hypot(B[0]-A[0],B[2]-A[2]),sag=span*.025,ca=Math.cos(A[3]),sa=Math.sin(A[3]),cb=Math.cos(B[3]),sb=Math.sin(B[3]);
+         for(const[ox,oy]of PTS){const ax=A[0]+ox*ca,az=A[2]-ox*sa,ay=A[1]+oy,bx=B[0]+ox*cb,bz=B[2]-ox*sb,by=B[1]+oy;let px=ax,py=ay,pz=az;for(let k=1;k<=10;k++){const t=k/10,x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=ay+(by-ay)*t-sag*4*t*(1-t);LV.push(px,py,pz,x,y,z);px=x;py=y;pz=z;}}};
+       const fin=dist[dist.length-1];
+       if(texArte('poste-luz')){const H=10.5,W=H*ap('poste-luz',.1934),PT=[[(.05-.5)*W,.975*H],[(.95-.5)*W,.975*H],[0,.99*H]],LP=[];let s=200+rp()*600;
+         while(s<fin-300){const on=rp()<.55,Lz=1500+rp()*4500;if(on){const lado=rp()<.5?1:-1;let prev=null;for(let d=0;d<Lz&&s+d<fin-100;d+=56+rp()*10){const[cx,cz,i]=enS(s+d),[tx,tz]=tang(i),x=cx-tz*12*lado,z=cz+tx*12*lado,y=Hs(x,z);
+             if(y<1.2||enCarretera(x,z,2)){prev=null;continue;}const p=[x,y-.2,z,Math.atan2(tx,tz)];LP.push(p);if(prev&&Math.hypot(p[0]-prev[0],p[2]-prev[2])<90)cables(prev,p,PT);prev=p;}}
+           s+=Lz+300+rp()*2500;}
+         inst('poste-luz',LP,W,H,0,1,0);inst('poste-luz',LP,W,H,.42,.58,PI/2);}
+       if(texArte('torre-alta-tension')){const H=38,W=H*ap('torre-alta-tension',.2305),PT=[[(.15-.5)*W,.855*H],[(.85-.5)*W,.855*H],[(.03-.5)*W,.70*H],[(.97-.5)*W,.70*H],[0,.995*H]],LT=[],lado=-1;let prev=null;
+         for(let s=500;s<fin-500;s+=380+rp()*60){const[cx,cz,i]=enS(s),[tx,tz]=tang(i),off=240+Math.sin(s/2300)*60,x=cx-tz*off*lado,z=cz+tx*off*lado,y=Hs(x,z);
+           if(y<1.2||enCarretera(x,z,120)){prev=null;continue;}const p=[x,y-.3,z,Math.atan2(tx,tz)];if(prev){const dx=x-prev[0],dz=z-prev[2],l=Math.hypot(dx,dz);if(l>700){prev=null;}else{p[3]=Math.atan2(dx/l,dz/l);prev[3]=prev[4]?Math.atan2((dx/l+prev[4][0])/2,(dz/l+prev[4][1])/2):Math.atan2(dx/l,dz/l);p[4]=[dx/l,dz/l];}}
+           LT.push(p);prev=p;}
+         for(let q=1;q<LT.length;q++){const A=LT[q-1],B=LT[q];if(B[4]&&Math.hypot(B[0]-A[0],B[2]-A[2])<700)cables(A,B,PT);}
+         inst('torre-alta-tension',LT,W,H,0,1,0);inst('torre-alta-tension',LT,W,H,.36,.64,PI/2);LT.forEach(p=>obst(p[0],p[2],W*.5,W*.5,p[3],p[1]+H));}
+       if(LV.length){const gl=new THREE.BufferGeometry();gl.setAttribute('position',new THREE.Float32BufferAttribute(LV,3));const ml=new THREE.LineSegments(gl,new THREE.LineBasicMaterial({color:'#2e2c2a'}));ml.frustumCulled=false;g.add(ml);}}
       this.carretera={P:P2,dist};
       /* Terracería a Punta Conejo (trazo aproximado): sale de la Federal 1 por el punto más cercano y baja al suroeste, serpenteando entre cardones, hasta la playa del Pacífico. Con la Federal 1 (que toca la bahía de La Paz por El Centenario) completa el cruce de mar a mar por tierra. Aterrizable (8 m) */
       {const pc=geo('baja',24.075,-110.99);this.conejo=pc;let ib=0,db=1e18;P2.forEach((q2,i)=>{const dd=(q2[0]-pc[0])**2+(q2[1]-pc[1])**2;if(dd<db){db=dd;ib=i;}});
