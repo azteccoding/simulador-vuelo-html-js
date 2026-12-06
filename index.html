@@ -619,8 +619,8 @@ function helice(p,palas,R,col,z,y=0,cono='#b9b9b9'){const g=new THREE.Group();g.
   p.add(g);p.userData.helice=g;return g;}
 /* (5-dic) el piloto es Jorge: su foto en busto (piloto-<avión>.png; mientras no haya una propia, la del F-5; el Stuka lleva la suya) mirando hacia la cámara; desde la cabina solo se ve al voltear hacia atrás, sentado en su asiento */
 const PILOTOS=[];
-function piloto(p,x,y,z){const k=window.ARTE&&(ARTE['piloto-'+AV_ID]?'piloto-'+AV_ID:ARTE['piloto-f5']?'piloto-f5':null);
-  if(k){/* foto de frente, de un solo lado: su cara se ve solo cuando la cámara le da la vuelta al avión y lo mira de frente; desde atrás y de lado queda el casco */const t=texArte(k),asp=(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1,w=.6,h=w/asp,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,alphaTest:.5,transparent:true,side:THREE.FrontSide}));
+function piloto(p,x,y,z,w0){const k=window.ARTE&&(ARTE['piloto-'+AV_ID]?'piloto-'+AV_ID:ARTE['piloto-f5']?'piloto-f5':null);
+  if(k){/* foto de frente, de un solo lado: su cara se ve solo cuando la cámara le da la vuelta al avión y lo mira de frente; desde atrás y de lado queda el casco */const t=texArte(k),asp=(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1,w=w0||.6,h=w/asp,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,alphaTest:.5,transparent:true,side:THREE.FrontSide}));
     m.material.emissive=new THREE.Color('#ffffff');m.material.emissiveMap=t;m.material.emissiveIntensity=.35;m.rotation.y=Math.PI;m.position.set(x,y-.06+h*(.5-.22),z-.15);p.add(m);PILOTOS.push(m);}
   malla(p,new THREE.SphereGeometry(.13,14,10),MP('#4a3526',.85),x,y,z);malla(p,new THREE.CylinderGeometry(.18,.22,.4,12),MP('#3a3a2e',.9),x,y-.32,z);}
 const MODELOS={
@@ -664,15 +664,20 @@ const MODELOS={
     ala(g,{semi:1.0,cr:2.0,ct:.3,t:.03,y0:-.3,z0:-3.2,flecha:60},Cm);
     ala(g,{semi:2.25,cr:2.1,ct:.6,t:.04,y0:-.05,z0:4.6,flecha:30,col:[G1,G2]},Cm);aleta(g,{semi:2.4,cr:3.0,ct:1.1,t:.045,z0:3.8,yb:.55,flecha:38},MP(G1,.55,.25));
     for(const [i,c] of ['#006847','#ffffff','#ce1126'].entries()){const m=new THREE.Mesh(new THREE.PlaneGeometry(.32,.75),MP(c,.6,0,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(0,2.25,5.9+i*.32);m.rotation.y=PI/2;g.add(m);}
+    /* (6-dic, Jorge) toberas negras y sólidas (antes se veía a través de ellas); con postcombustión se encienden en naranja */
+    {const pl=new THREE.Mesh(new THREE.CircleGeometry(.6,24),MP('#1c1c1c',.6,.4,{side:THREE.DoubleSide}));pl.position.z=7.14;g.add(pl);const tn=new THREE.Group();tn.name='toberaNegra';g.add(tn);const tf=new THREE.Group();tf.name='toberaFuego';tf.visible=false;g.add(tf);
+      for(const s of[-.36,.36]){const n=new THREE.Mesh(new THREE.CircleGeometry(.37,20),new THREE.MeshBasicMaterial({color:'#080808',side:THREE.DoubleSide}));n.position.set(s,-.02,7.4);tn.add(n);const f=new THREE.Mesh(new THREE.CircleGeometry(.37,20),new THREE.MeshBasicMaterial({color:'#ff9a4a',side:THREE.DoubleSide}));f.position.set(s,-.02,7.4);tf.add(f);}}
     const ab=new THREE.Group();ab.name='llama';ab.visible=false;g.add(ab);for(const s of[-.36,.36]){const m=new THREE.Mesh(new THREE.ConeGeometry(.3,3,16,1,true),new THREE.MeshBasicMaterial({color:'#ffb066',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=PI/2;m.position.set(s,-.02,8.9);ab.add(m);}
     const t=new THREE.Group();t.name='tren';g.add(t);tubo(t,[0,-.6,-4.6],[0,-1.55,-4.5],.07,MP('#bbb',.4,.6));rueda(t,.26,.14,0,-1.62,-4.5);for(const s of[-1,1]){tubo(t,[s*1.25,-.5,.9],[s*1.3,-1.5,1.0],.08,MP('#bbb',.4,.6));rueda(t,.32,.18,s*1.3,-1.58,1.0);}
     piloto(g,0,.6,-3.0);return g;},
   avioneta(){const g=new THREE.Group(),Cm=MP('#ffffff',.35,.05,{vertexColors:true});
     const fg=fuselaje([[-2.95,.35],[-2.7,.5],[-2.2,.56],[-1.2,.62],[0,.62],[1,.56],[2.5,.36],[4.2,.16],[5.0,.06]],1,1.05);
     const fr=(x,y,z)=>y>-.18&&y<-.04;fr.col='#1f4f8f';malla(g,bicolor(fg,'#f4f5f6','#e9ebee',fr),Cm);
-    const cab=malla(g,new THREE.BoxGeometry(1.12,.72,2.0),MP('#f4f5f6',.35,.05),0,.55,-.55);
+
     /* ventanas y parabrisas: vidrio transparente (si fueran opacos la piel los cubre y desde la cabina no se ve nada) */
     const vid=MP('#1d2a33',.05,.3,{side:THREE.DoubleSide,transparent:true,opacity:.16,depthWrite:false});
+    /* (6-dic, Jorge: "mi foto no sale en el cessna") la caja de la cabina era opaca y tapaba al piloto: costados y frente de vidrio, techo, piso y respaldo pintados */
+    const mC=MP('#f4f5f6',.35,.05),cab=malla(g,new THREE.BoxGeometry(1.12,.72,2.0),[vid,vid,mC,mC,mC,vid],0,.55,-.55);
     for(const s of[-1,1])malla(g,new THREE.PlaneGeometry(1.5,.5),vid,s*.565,.62,-.5).rotation.y=PI/2;
     const ps=malla(g,new THREE.PlaneGeometry(1.0,.7),vid,0,.6,-1.62);ps.rotation.x=-.75;
     ala(g,{semi:5.5,cr:1.63,ct:1.13,t:.15,camber:.03,y0:.92,z0:-1.4,diedro:y=>y*Math.tan(1.7*D2R),col:['#f4f5f6','#e3e6ea']},Cm);
@@ -680,10 +685,10 @@ const MODELOS={
     ala(g,{semi:1.7,cr:1.25,ct:.85,t:.08,y0:.15,z0:3.9},Cm);aleta(g,{semi:1.5,cr:1.6,ct:.8,t:.08,z0:3.6,yb:.3,flecha:35},MP('#f4f5f6',.35,.05));
     const t=new THREE.Group();t.name='fijo';g.add(t);tubo(t,[0,-.4,-2.4],[0,-1.05,-2.45],.05,MP('#bbb',.4,.6));rueda(t,.2,.12,0,-1.1,-2.45);
     for(const s of[-1,1]){tubo(t,[s*.4,-.5,.1],[s*1.25,-1.0,.15],.05,MP('#e6e6e6',.4,.3));rueda(t,.24,.14,s*1.25,-1.05,.15);const pn=malla(t,new THREE.SphereGeometry(.22,14,10),MP('#f4f5f6',.35,.05),s*1.25,-1.0,.12);pn.scale.set(.6,1,2.2);}
-    piloto(g,0,.68,-.55);helice(g,2,.95,'#2a2a2a',-3.05,0,'#f4f5f6');return g;}
+    piloto(g,0,.62,-.55,.42);helice(g,2,.95,'#2a2a2a',-3.05,0,'#f4f5f6');return g;}
 };
 // Cámaras por avión: cabina = ojo del piloto; nariz = cámara de hélice.
-const CAMS={triplano:{cab:[0,.86,.32],nar:[0,.05,-2.75],dist:13},stuka:{cab:[0,.78,-1.15],nar:[0,-.1,-6.3],dist:20},zero:{cab:[0,.74,-.38],nar:[0,0,-4.5],dist:17},f5:{cab:[0,.76,-2.95],nar:[0,0,-7.6],dist:23},avioneta:{cab:[0,.82,-.5],nar:[0,-.05,-3.5],dist:15}};
+const CAMS={triplano:{cab:[0,.86,.32],nar:[0,.05,-2.75],dist:13},stuka:{cab:[0,.78,-1.15],nar:[0,-.1,-6.3],dist:20},zero:{cab:[0,.74,-.38],nar:[0,0,-4.5],dist:17},f5:{cab:[0,.76,-2.95],nar:[0,0,-7.6],dist:17},avioneta:{cab:[0,.82,-.5],nar:[0,-.05,-3.5],dist:15}};
 
 /* ============ ESCENARIOS (relieve real: Terrain Tiles de Mapzen/AWS Open Data) ============ */
 const R_T=6371000;
@@ -1781,12 +1786,12 @@ const ESC={
       const PAR=[['moto-acuatica-lateral','moto-acuatica-cenital'],['moto-acuatica-cenital-2','moto-acuatica-lateral-2']].filter(p=>texArte(p[0]));
       const tSp=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.55,'rgba(240,248,250,.5)');gr.addColorStop(1,'rgba(230,240,245,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv);})();
       if(orilla.length>20&&PAR.length){const rm=rnd(77),Lm=3.3;
-        for(let i=0;i<14;i++){const [kl,kc]=PAR[i%PAR.length],o=new THREE.Group();g.add(o);
+        for(let i=0;i<20;i++){const [kl,kc]=PAR[i%PAR.length],o=new THREE.Group();g.add(o);
           const hl=Lm/asp2(kl),sl=new THREE.Mesh(new THREE.PlaneGeometry(Lm,hl),new THREE.MeshLambertMaterial({map:texArte(kl),alphaTest:.5,side:THREE.DoubleSide}));sl.position.y=hl/2-.35;o.add(sl);
           if(texArte(kc)){const gp=new THREE.PlaneGeometry(Lm,Lm/asp2(kc));gp.rotateX(-PI/2);const tm=new THREE.Mesh(gp,new THREE.MeshLambertMaterial({map:texArte(kc),alphaTest:.5}));tm.position.y=.55;o.add(tm);}
-          const est={o,rapida:i%3!==2,i0:Math.floor(4+rm()*(orilla.length-10)),off:40+rm()*110,s:0,dir:rm()<.5?1:-1,v:0,f:rm()*6,pol:[],k:0,em:0};
+          const est={o,rapida:i%3!==2,i0:Math.floor(4+rm()*(i<8?Math.min(45,orilla.length-10):orilla.length-10)),/* (6-dic, Jorge: "no vi ni una") la mitad cerca del malecón y el centro */off:40+rm()*110,s:0,dir:rm()<.5?1:-1,v:0,f:rm()*6,pol:[],k:0,em:0};
           est.v=est.rapida?14+rm()*8:3+rm()*2.5;est.s=est.rapida?rm()*400:rm();
-          if(tSp)for(let j=0;j<10;j++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tSp,color:'#ffffff',transparent:true,depthWrite:false,opacity:0}));sp.visible=false;g.add(sp);est.pol.push({s:sp,t:0});}
+          if(tSp)for(let j=0;j<24;j++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tSp,color:'#ffffff',transparent:true,depthWrite:false,opacity:0}));sp.visible=false;g.add(sp);est.pol.push({s:sp,t:0});}
           motos.push(est);}}
       /* punto sobre la orilla a una distancia s (m) del índice i0, y su normal hacia el mar (+x) */
       const sobre=(i0,s)=>{let i=i0,rest=s,sg=Math.sign(s)||1;rest=Math.abs(rest);while(rest>0){const j=i+sg;if(j<1||j>=orilla.length-1)break;const d=Math.hypot(orilla[j][0]-orilla[i][0],orilla[j][1]-orilla[i][1]);if(d>rest){const f=rest/d;return [orilla[i][0]+(orilla[j][0]-orilla[i][0])*f,orilla[i][1]+(orilla[j][1]-orilla[i][1])*f,i,j];}rest-=d;i=j;}return [orilla[i][0],orilla[i][1],i,i+sg,true];};
@@ -1799,10 +1804,10 @@ const ESC={
             const off=m.off+Math.sin(tt*.15+m.f)*25;x=p[0]+off;z=p[1];hx=tx/l*m.dir;hz=tz/l*m.dir;}
           else{if(corre)m.s+=m.v*dt/600*m.dir;if(m.s>1){m.s=1;m.dir=-1;}if(m.s<0){m.s=0;m.dir=1;}const b=orilla[m.i0],d=25+m.s*600;x=b[0]+d;z=b[1]+Math.sin(m.f)*8;hx=m.dir;hz=0;}
           for(let k=0;k<40&&Hs(x,z)>-.4;k++)x+=6;
-          const dc=Math.hypot(x-c.x,z-c.z);o.visible=dc<5000;if(!o.visible){for(const P of m.pol)P.s.visible=false;continue;}
+          const dc=Math.hypot(x-c.x,z-c.z);o.visible=dc<8000;if(!o.visible){for(const P of m.pol)P.s.visible=false;continue;}
           o.position.set(x,.15+Math.sin(tt*(m.rapida?5:2)+m.f)*(m.rapida?.12:.06),z);o.rotation.set(0,Math.atan2(-hz,hx),0);o.rotateZ((m.rapida?.09:.03)+Math.sin(tt*3+m.f)*.03);
-          if(m.pol.length&&corre&&dc<2500){m.em-=dt;if(m.em<=0){m.em=m.rapida?.08:.35;const P=m.pol[m.k++%m.pol.length];P.t=0;P.s.visible=true;P.s.position.set(x-hx*2,.4,z-hz*2);}}
-          for(const P of m.pol){if(!P.s.visible)continue;P.t+=corre?dt:0;const f=P.t/1.4;if(f>=1){P.s.visible=false;continue;}const sc=(m.rapida?1.5+f*5:1+f*2.5);P.s.scale.set(sc,sc*.45,1);P.s.position.y+=dt*.3;P.s.material.opacity=(m.rapida?.75:.45)*(1-f);}}};}
+          if(m.pol.length&&corre&&dc<6000){m.em-=dt;if(m.em<=0){m.em=m.rapida?.06:.3;const P=m.pol[m.k++%m.pol.length];P.t=0;P.s.visible=true;P.s.position.set(x-hx*2,.4,z-hz*2);}}
+          for(const P of m.pol){if(!P.s.visible)continue;P.t+=corre?dt:0;const f=P.t/2.2;if(f>=1){P.s.visible=false;continue;}const sc=(m.rapida?2.5+f*11:1.5+f*5);P.s.scale.set(sc,sc*.45,1);P.s.position.y+=dt*.3;P.s.material.opacity=(m.rapida?.75:.45)*(1-f);}}};}
 
     /* Edificio del Faro Venustiano Carranza, frente al malecón: neoclásico blanco de 3 pisos con remates rojo óxido y torre del reloj coronada por el faro. Usa faro-fachada, faro-lateral, faro-torre y faro-arriba si existen; si no, geometría */
     this.faro=P(19.2003,-96.1352);{const fo=new THREE.Group();fo.position.set(this.faro[0],Math.max(1.5,Hs(...this.faro)),this.faro[1]);fo.rotation.y=-PI/2+.2;g.add(fo);
@@ -1865,7 +1870,7 @@ const ESC={
     mo(P(19.0303,-97.2689),5900,26000,.2);mo(P(19.4925,-97.1500),4300,20000,.07);
     arboles(g,Hs,q?1500:600,(x,z,h)=>h>6&&x<-7000,'#2f6b2a',9,r);},
   objetivo:[{t:'Acércate a la costa y pasa sobre el fuerte de San Juan de Ulúa',p:'ulua',r:450},{t:'¡Bien! Recorre el puerto y vuelve mar adentro',p:null}]},
- baja:{nombre:'Baja California Sur',lugar:'Del Mar de Cortés al Pacífico por el istmo de La Paz, a escala real',desc:'Sales volando sobre la Carretera Federal 1 (aterrizable), entre El Centenario y El Cien, con tráfico de tráileres y camionetas; de ahí puedes cruzar al suroeste, sobre el desierto de cardones, hasta el Pacífico por Punta Conejo. La Paz queda lejos, al sureste. En la avioneta son unos 13 minutos.',
+ baja:{nombre:'Baja California Sur',lugar:'Del Mar de Cortés al Pacífico por el istmo de La Paz, a escala real',desc:'Sales volando sobre la Carretera Transpeninsular (aterrizable), entre El Centenario y El Cien, con tráfico de tráileres y camionetas; de ahí puedes cruzar al suroeste, sobre el desierto de cardones, hasta el Pacífico por Punta Conejo. La Paz queda lejos, al sureste. En la avioneta son unos 13 minutos.',
   centro:[24.10,-110.62],base:-80,mar:true,agua:(x,z)=>x-z>0?'#1c95a6':'#163f73',
   cielo:{arr:'#4f8ccc',hor:'#e2dccf',niebla:'#d6d0c3',cerca:5000,lejos:38000},sol:[.35,.75,-.3],suelo:['desierto','roca'],nubes:2600,aguaHondo:'#0a2c4c',turbidez:5,
   inicio:{x:-2030,y:1100,z:-31135,rumbo:228},carrAlto:.6,
@@ -1886,7 +1891,15 @@ const ESC={
         const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));gg.setAttribute('uv',new THREE.BufferAttribute(uv,2));gg.setIndex(idx);gg.computeVertexNormals();const m=new THREE.Mesh(gg,mat);m.renderOrder=1;g.add(m);return m;};
       let tC=texArte('carretera-desierto',1);if(!tC){const cv=document.createElement('canvas');cv.width=128;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#4b4a47';x.fillRect(0,0,128,256);const rr=rnd(9);for(let i=0;i<2500;i++){x.fillStyle=`rgba(${rr()<.5?20:120},${rr()<.5?20:115},${rr()<.5?20:105},.25)`;x.fillRect(rr()*128,rr()*256,1.5,1.5);}
         x.fillStyle='#e3c33a';x.fillRect(60,0,3,256);x.fillRect(65,0,3,256);x.fillStyle='#e8e6df';x.fillRect(14,0,3,256);x.fillRect(111,0,3,256);x.fillStyle='#8a7a62';x.fillRect(0,0,8,256);x.fillRect(120,0,8,256);tC=new THREE.CanvasTexture(cv);tC.wrapS=tC.wrapT=THREE.RepeatWrapping;tC.encoding=THREE.sRGBEncoding;tC.anisotropy=8;}
-      cinta(20,.42,new THREE.MeshLambertMaterial({color:'#b59b78',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),20);
+      /* (6-dic, Jorge: "rayas planas de color sólido, horribles") la orilla de tierra junto a la carpeta: tierra suelta con piedritas, huellas y matitas, que se desvanece hacia el desierto en vez de una franja lisa (orilla-transpeninsular.png si existe) */
+      let tO=texArte('orilla-transpeninsular',1),oT=!!tO;if(!tO){const cv=document.createElement('canvas');cv.width=256;cv.height=512;const x=cv.getContext('2d'),rr=rnd(31);x.fillStyle='#b9a07c';x.fillRect(0,0,256,512);
+        for(let i=0;i<9000;i++){const v=rr();x.fillStyle=`rgba(${v<.45?118:v<.8?205:150},${v<.45?96:v<.8?182:128},${v<.45?70:v<.8?148:96},${.18+rr()*.3})`;const s2=rr()<.92?1+rr()*2.2:3+rr()*4;x.fillRect(rr()*256,rr()*512,s2,s2*(.6+rr()*.6));}
+        for(let i=0;i<70;i++){const cx=rr()*256,cy=rr()*512,r=2+rr()*4;x.fillStyle=`rgba(${120+rr()*60|0},${105+rr()*50|0},${85+rr()*40|0},.85)`;x.beginPath();x.ellipse(cx,cy,r,r*.7,rr()*3,0,7);x.fill();x.fillStyle='rgba(60,45,30,.35)';x.beginPath();x.ellipse(cx+1.5,cy+1.5,r,r*.6,0,0,7);x.fill();}
+        for(const cx of[70,186]){for(let y=0;y<512;y+=2){x.fillStyle='rgba(110,90,66,.16)';x.fillRect(cx-9+Math.sin(y/45)*3,y,18,2);}}
+        for(let i=0;i<26;i++){const cx=rr()<.5?rr()*40:216+rr()*40,cy=rr()*512;for(let k=0;k<14;k++){x.strokeStyle=`rgba(${70+rr()*40|0},${80+rr()*40|0},${45+rr()*20|0},.8)`;x.lineWidth=1;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+(rr()-.5)*14,cy-3-rr()*8);x.stroke();}}
+        x.globalCompositeOperation='destination-in';const gx=x.createLinearGradient(0,0,256,0);gx.addColorStop(0,'rgba(0,0,0,0)');gx.addColorStop(.22,'rgba(0,0,0,1)');gx.addColorStop(.78,'rgba(0,0,0,1)');gx.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gx;x.fillRect(0,0,256,512);
+        tO=new THREE.CanvasTexture(cv);tO.wrapS=THREE.ClampToEdgeWrapping;tO.wrapT=THREE.RepeatWrapping;tO.encoding=THREE.sRGBEncoding;tO.anisotropy=8;}else{tO.wrapT=THREE.RepeatWrapping;}
+      cinta(oT?24:30,.42,new THREE.MeshLambertMaterial({map:tO,transparent:!oT,depthWrite:oT,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),oT?24:30);
       cinta(texArte('carretera-desierto')?16:HW*2,.6,new THREE.MeshLambertMaterial({map:tC,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),20);
       this.carretera={P:P2,dist};
       /* Terracería a Punta Conejo (trazo aproximado): sale de la Federal 1 por el punto más cercano y baja al suroeste, serpenteando entre cardones, hasta la playa del Pacífico. Con la Federal 1 (que toca la bahía de La Paz por El Centenario) completa el cruce de mar a mar por tierra. Aterrizable (8 m) */
@@ -2686,10 +2699,10 @@ function objetivos(dt){const E=ESC_ACT,o=E.objetivo,p=estado.pos;tVuelo+=dt;cons
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 /* ============ CÁMARAS ============ */
-const camPos=new THREE.Vector3(),tmpQ=new THREE.Quaternion(),tmpV=new THREE.Vector3(),tmpE=new THREE.Euler();let orb=0;
+const camPos=new THREE.Vector3(),camOff=new THREE.Vector3(),tmpQ=new THREE.Quaternion(),tmpV=new THREE.Vector3(),tmpE=new THREE.Euler();let orb=0;
 function camara(dt,menu){const q=modelo.quaternion,p=modelo.position,cd=CAMS[AV_ID];
   if(menu){orb+=dt*.12;const d=cd.dist*1.6;camera.position.set(p.x+Math.sin(orb)*d,p.y+d*.28,p.z+Math.cos(orb)*d);camera.up.set(0,1,0);camera.lookAt(p);camera.near=.5;camera.updateProjectionMatrix();if(tab){tab.visible=false;if(tab.userData.cab)tab.userData.cab.visible=false;};return;}
-  if(camModo===0){tmpV.set(0,cd.dist*.22,cd.dist).applyQuaternion(q).add(p);const k=1-Math.exp(-dt*5);if(camPos.distanceTo(tmpV)>200)camPos.copy(tmpV);camPos.lerp(tmpV,k);
+  if(camModo===0){/* (6-dic, Jorge: "que el jet se vea más cerca") la cámara suaviza solo el giro (desfase relativo al avión), ya no se queda atrás con la velocidad */tmpV.set(0,cd.dist*.22,cd.dist).applyQuaternion(q);const k=1-Math.exp(-dt*5);if(camOff.distanceTo(tmpV)>cd.dist*3||camPos.distanceTo(p)>cd.dist*6)camOff.copy(tmpV);camOff.lerp(tmpV,k);camPos.copy(p).add(camOff);
     const g=superficie(camPos.x,camPos.z)+2;if(camPos.y<g)camPos.y=g;camera.position.copy(camPos);tmpV.set(0,1,0).applyQuaternion(q);camera.up.lerp(tmpV,k).normalize();tmpV.set(0,0,-30).applyQuaternion(q).add(p);camera.lookAt(tmpV);camera.near=1;}
   else{const c=camModo===1?cd.cab:cd.nar;camera.position.set(...c).applyQuaternion(q).add(p);tmpE.set(mirar.y-(camModo===1?.16:0),mirar.x,0,'YXZ');tmpQ.setFromEuler(tmpE);camera.quaternion.copy(q).multiply(tmpQ);camera.near=.08;camPos.copy(camera.position);}
   camera.updateProjectionMatrix();if(tab){tab.visible=camModo===1;if(tab.userData.cab)tab.userData.cab.visible=camModo===1;};for(const s2 of PILOTOS)s2.visible=camModo!==1;$('#hud').classList.toggle('cabina',camModo===1);}
@@ -2722,7 +2735,7 @@ function bucle(now){requestAnimationFrame(bucle);let dt=Math.min(.1,(now-tPrev)/
   if(agua)agua.uniforms.t.value=tTot;
   {const h=modelo&&modelo.userData.helice,d=h&&h.getObjectByName('disco');if(d){const v=jugando?(tel&&tel.rpm!=null?tel.rpm:ctl.potencia):.6;d.material.opacity=v>.3?(camModo===0?.16:.07):0;h.children.forEach(o=>{if(o.isGroup)o.visible=v<.45||camModo!==2;});}}
   const h=modelo&&modelo.userData.helice;if(h)h.rotation.z+=dt*(jugando?((sis.motor==='ok'?8:0)+60*(tel&&tel.rpm!=null?tel.rpm:ctl.potencia)):20);if(jugando)humo(dt);
-  if(modelo){modelo.traverse(o=>{if(o.name==='tren')o.visible=ctl.tren||!jugando;if(o.name==='llama')o.visible=ctl.post&&jugando;});}
+  if(modelo){modelo.traverse(o=>{if(o.name==='tren')o.visible=ctl.tren||!jugando;if(o.name==='llama'||o.name==='toberaFuego')o.visible=ctl.post&&jugando;if(o.name==='toberaNegra')o.visible=!(ctl.post&&jugando);});}
   if(modelo)camara(dt,!jugando);if(cielo)cielo.position.copy(camera.position);if(ESC_ACT&&ESC_ACT.frame)ESC_ACT.frame(camera.position);orientaNubes();destello();if(!inicioPad())
   navMenus();if(jugando)hud(dt);sonido(tTot);renderer.render(scene,camera);}
 
