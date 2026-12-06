@@ -714,7 +714,7 @@ function vczAeropuerto(g,Hs,q){const MR=aerMarco(),Y=AER.Y0+.3,E=ESC.veracruz,ry
   E.aer={Y:Y,ae:ae};}
 function vczCiudad(g,E,Hs,q,vczCasas,fpC){const U=vczUrb(),r=rnd(707),CX=-1500,CZ=2300,bajas=[],altas=[],patios=[],arb=[],CAP=q?30000:9000;
   const malecon=(x,z)=>{let d=1e9;const O=E.orilla;if(O)for(let i=0;i<O.length;i+=3)d=Math.min(d,Math.hypot(x-O[i][0],z-O[i][1]));return d;};
-  const libre=(x,z)=>{if(x>-320&&z<-80)return false;/* puerto */{/* (6-dic, Jorge) costas: la orilla ahora sigue la foto y pasa junto a las manzanas; nada construido entre el bulevar y el mar (donde el bulevar de verdad va junto al agua) */const O=E.orilla;if(O&&O.length){const i=cl(Math.round((z-O[0][1])/40),0,O.length-1);if(Math.abs(O[i][1]-z)<=40&&x>O[i][0]-49&&Hs(O[i][0]+60,O[i][1])<1.2)return false;}}if(vczAerDentro(x,z))return false;/* aeropuerto */if(Math.hypot(x-VCZ.ULUA.c[0],z-VCZ.ULUA.c[1])<420)return false;
+  const libre=(x,z)=>{if(x>-320&&z<-80)return false;/* puerto */if(vczAerDentro(x,z))return false;/* aeropuerto */if(Math.hypot(x-VCZ.ULUA.c[0],z-VCZ.ULUA.c[1])<420)return false;
     if(Math.hypot(x-VCZ.F[0],z-VCZ.F[1])<95)return false;/* faro */ if(E.asta&&Math.hypot(x-E.asta[0],z-E.asta[1])<60)return false;if(E.parroquia&&Math.hypot(x-E.parroquia[0],z-E.parroquia[1])<40)return false;
     for(const R of VCZ.R)if(x>R[0]-60&&x<R[2]+60&&z>R[1]-60&&z<R[3]+60)return false;return true;};
   /* si la foto satelital no alcanzó a cargar, la mancha urbana se aproxima con un disco alrededor del centro */
@@ -1946,7 +1946,6 @@ const ESC={
   centro:[19.2040,-96.1250],base:-60,mar:true,agua:(x,z)=>'#1f6f8f',
   cielo:{arr:'#4a82c0',hor:'#d3dde3',niebla:'#c4d0d8',cerca:6000,lejos:40000},sol:[.55,.55,.25],suelo:['tropical','matorral'],nubes:1500,aguaHondo:'#0c3550',aguaSomero:'#4fb3a0',mares:['mar-golfo','mar-golfo-2'],mezclaMar:true,borreguitos:true,terrenoArte:{playa:'playa-baja',puerto:true,ciudad:true},turbidez:7,
   relieve(H,N,c){vczRelieve(H,N,c);vczAerRelieve(H,N,c);},piso:(x,z)=>Math.max(vczPiso(x,z),vczAerPiso(x,z)),
-  costaFija:[-3400,-1950,1050,300],arenaOrilla:[.36,.33,.28],
   discosPuerto:[[-3500,-900,420],[-3100,-700,400],[-2700,-560,380],[-2300,-460,360],[-1900,-420,340],[-1500,-420,340],[-1200,-520,300],[-900,-700,280],[-3620,-430,300],[-3250,-300,270],[-2900,-270,250],[-2550,-250,230]],
   inicio:{x:15000,y:600,z:-800,rumbo:270},
   color(x,z,h,sl){if(h<-25)return '#245d78';if(h<-6)return '#2f8a92';if(h<=0.3)return '#7cc4b4';if(h<3)return '#e6d3a0';const n=fbm(x/600,z/600,2,8);if(Math.hypot(x+2500,z+800)<4500&&h<40)return n>0?'#a39b8d':'#b8afa0';return n>.15?'#3f7a35':n>-.25?'#5a913f':'#7a9a4c';},
@@ -2362,7 +2361,7 @@ let suelo={n:0,step:1,x0:0,z0:0,h:null};
 function Hs(x,z){const g=suelo,pa=g.pa;if(pa){/* parche fino del relieve (presa de Guanajuato) */const a=(x-pa.x0)/pa.f,b=(z-pa.z0)/pa.f;if(a>=0&&b>=0&&a<pa.nx&&b<pa.nz){const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,W=pa.nx+1,k=j*W+i,B=pa.B,p=B[k],q=B[k+W],r=B[k+W+1],t=B[k+1];return u+v<=1?p+(t-p)*u+(q-p)*v:r+(q-r)*(1-u)+(t-r)*(1-v);}}
   const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;if(fx<0||fz<0||fx>=g.n||fz>=g.n)return alturaFuera(x,z);
   const i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,N=g.n+1,H=g.h;const a=H[j*N+i],b=H[(j+1)*N+i],c=H[(j+1)*N+i+1],d=H[j*N+i+1];
-  const h=u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);return g.cc&&g.cc[j*g.n+i]?costaH(g,x,z,h):h;}
+  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);}
 const superficie=(x,z)=>{let h=Hs(x,z);if(CARR.segs.length&&enCarretera(x,z))h+=ESC_ACT.carrAlto||.3;if(ESC_ACT.piso){const e=ESC_ACT.piso(x,z);if(e>h)h=e;}return ESC_ACT.mar?Math.max(h,0):h;};
 const esAgua=(x,z)=>ESC_ACT.mar&&Hs(x,z)<0&&!(ESC_ACT.piso&&ESC_ACT.piso(x,z)>0);
 /* en los escenarios de mar la foto satelital se decodifica antes de armar el mundo: sirve de textura y para saber qué celdas bajas del relieve son en realidad agua */
@@ -2389,26 +2388,16 @@ function matTerreno(sat){const m=new THREE.MeshLambertMaterial({map:sat}),E=ESC_
   /* texturas propias del escenario (hoy sólo Baja): roca en las laderas empinadas, arena en la franja de playa y dunas en los llanos bajos. Van con #define para que los otros escenarios no cambien */
   const tAc=tx(TA.acantilado),tPl=tx(TA.playa),tDu=tx(TA.dunas),tPu=TA.puerto?(tx('muelle-piso')||tx('muelle-concreto')):null,tAs=tPu?(tx('asfalto-puerto')||tPu):null;
   /* Veracruz: calles y banquetas nítidas dibujadas sobre la mancha urbana real (leída de la foto satelital) en vez del borrón de la foto */
-  const UC=TA.ciudad?vczUrb():null,tCa=UC?tx('calle-asfalto'):null,tBq=UC?(tx('banqueta')||tCa):null,tAz=UC?tx('azotea-1'):null,tAz2=UC?(tx('azotea-2')||tAz):null,gto=!!(TA.cerros&&t1&&t2),extra=!!(tAc||tPl||tDu||tPu||tCa||gto||costaTex);m.defines={};if(gto)m.defines.T_GTO=1;
+  const UC=TA.ciudad?vczUrb():null,tCa=UC?tx('calle-asfalto'):null,tBq=UC?(tx('banqueta')||tCa):null,tAz=UC?tx('azotea-1'):null,tAz2=UC?(tx('azotea-2')||tAz):null,gto=!!(TA.cerros&&t1&&t2),extra=!!(tAc||tPl||tDu||tPu||tCa||gto);m.defines={};if(gto)m.defines.T_GTO=1;
   if(tCa){m.defines.T_CIUDAD=1;for(const t of[tCa,tBq,tAz,tAz2]){if(t){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;}}}
   /* piso del puerto: en las terminales rellenadas (los discos de 'aplana' a 2 m o más) el relieve se pinta de concreto y asfalto nítidos en vez de la foto satelital pixeleada, con orilla suave */
-  const pD=[];if(tPu)for(const [x2,z2,r2] of E.discosPuerto||[])pD.push(new THREE.Vector4(x2,z2,r2,0));while(pD.length<12)pD.push(new THREE.Vector4(0,0,0,0));if(tPu){m.defines.T_PUERTO=1;for(const t of[tPu,tAs]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;}}if(tAc)m.defines.T_ACANT=1;if(tPl)m.defines.T_PLAYA=1;if(tDu)m.defines.T_DUNAS=1;if(costaTex)m.defines.T_COSTA=1;m.customProgramCacheKey=()=>'terreno'+(costaTex?'O':'')+(tAc?'A':'')+(tPl?'P':'')+(tDu?'D':'')+(tPu?'U':'')+(tCa?'C':'')+(gto?'G':'');
+  const pD=[];if(tPu)for(const [x2,z2,r2] of E.discosPuerto||[])pD.push(new THREE.Vector4(x2,z2,r2,0));while(pD.length<12)pD.push(new THREE.Vector4(0,0,0,0));if(tPu){m.defines.T_PUERTO=1;for(const t of[tPu,tAs]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;}}if(tAc)m.defines.T_ACANT=1;if(tPl)m.defines.T_PLAYA=1;if(tDu)m.defines.T_DUNAS=1;m.customProgramCacheKey=()=>'terreno'+(tAc?'A':'')+(tPl?'P':'')+(tDu?'D':'')+(tPu?'U':'')+(tCa?'C':'')+(gto?'G':'');
   m.onBeforeCompile=sh=>{sh.uniforms.d1={value:t1||texDetalle()};sh.uniforms.d2={value:t2||texDetalle()};sh.uniforms.m={value:texDetalle()};sh.uniforms.rep={value:E.area.size/45};sh.uniforms.a1={value:t1?prAuto(k1):new THREE.Vector3(.5,.5,.5)};sh.uniforms.a2={value:t2?pr(k2):new THREE.Vector3(.5,.5,.5)};sh.uniforms.urbM={value:E.urbTex||texNegra()};sh.uniforms.urbD={value:texArte('calle-empedrada',1)||texEmpedrado()};sh.uniforms.urbK={value:E.area.size/8008};
     sh.uniforms.tPu={value:tPu};sh.uniforms.tAs={value:tAs};sh.uniforms.pD={value:pD};sh.uniforms.tCa={value:tCa};sh.uniforms.tBq={value:tBq};sh.uniforms.tAz={value:tAz};sh.uniforms.tAz2={value:tAz2};sh.uniforms.urbV={value:UC?UC.tex:null};sh.uniforms.ciA={value:UC?new THREE.Vector4(UC.x0,UC.z0,UC.w,UC.h):new THREE.Vector4()};
     sh.uniforms.dA={value:new THREE.Vector4(VCZ_D[0].O[0],VCZ_D[0].O[1],Math.cos(VCZ_D[0].a),Math.sin(VCZ_D[0].a))};sh.uniforms.dB={value:new THREE.Vector4(VCZ_D[1].O[0],VCZ_D[1].O[1],Math.cos(VCZ_D[1].a),Math.sin(VCZ_D[1].a))};sh.uniforms.dP={value:new THREE.Vector2(VCZ_D[0].P,VCZ_D[1].P)};
-    sh.uniforms.cTex={value:costaTex};sh.uniforms.cAr={value:new THREE.Vector4(suelo.x0,suelo.z0,suelo.n*suelo.step,suelo.step)};sh.uniforms.cFj={value:new THREE.Vector4(...(E.costaFija||[1e9,1e9,-1e9,-1e9]))};sh.uniforms.cK={value:suelo.co?suelo.co.K:1};sh.uniforms.cAre={value:new THREE.Vector3(...(E.arenaOrilla||[1,.97,.9]))};sh.uniforms.tAc={value:tAc};sh.uniforms.tPl={value:tPl};sh.uniforms.tDu={value:tDu};sh.uniforms.tPf={value:profTex||texNegra()};sh.uniforms.areaT={value:new THREE.Vector4(suelo.x0,suelo.z0,suelo.step,suelo.n+1)};
+    sh.uniforms.tAc={value:tAc};sh.uniforms.tPl={value:tPl};sh.uniforms.tDu={value:tDu};sh.uniforms.tPf={value:profTex||texNegra()};sh.uniforms.areaT={value:new THREE.Vector4(suelo.x0,suelo.z0,suelo.step,suelo.n+1)};
     if(extra)sh.vertexShader='varying vec3 vPm;varying vec3 vNm;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPm=position;vNm=normal;');
-    sh.fragmentShader='uniform sampler2D d1,d2,m,urbM,urbD;uniform float rep,urbK;uniform vec3 a1,a2;\n'+(extra?'varying vec3 vPm;varying vec3 vNm;vec3 aLin(vec3 c){return pow(c,vec3(2.2));}\n#ifdef T_COSTA\nuniform sampler2D cTex;uniform vec4 cAr,cFj;uniform float cK;uniform vec3 cAre;\n'+COSTA_GLSL+'\n#endif\n#ifdef T_ACANT\nuniform sampler2D tAc;\n#endif\n#ifdef T_PLAYA\nuniform sampler2D tPl,tPf;uniform vec4 areaT;\n#endif\n#ifdef T_DUNAS\nuniform sampler2D tDu;\n#endif\n#ifdef T_PUERTO\nuniform sampler2D tPu,tAs;uniform vec4 pD[12];\n#endif\n#ifdef T_CIUDAD\nuniform sampler2D tCa,tBq,tAz,tAz2,urbV;uniform vec4 ciA,dA,dB;uniform vec2 dP;\n#endif\n':'')+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n float mk=smoothstep(.35,.65,texture2D(m,vUv*7.).r);vec3 L=vec3(.2126,.7152,.0722);float c1=dot(mapTexelToLinear(texture2D(d1,vUv*rep)).rgb,L)/dot(a1,L);float c2=dot(mapTexelToLinear(texture2D(d2,vUv*rep*.8)).rgb,L)/dot(a2,L);float dd=mix(c1,c2,mk);\n diffuseColor.rgb*=mix(1.0,clamp(dd,.6,1.35),.4*(1.0-smoothstep(300.0,3500.0,fogDepth)));\n'+(extra?`
- #ifdef T_COSTA
- /* (6-dic, Jorge) costas: cF = campo fino de la orilla (más de .5 es mar), cR = 1 en el puerto y junto al borde (ahí todo queda como antes).
-    El relieve bajo que cae del lado del mar se manda, en profundidad, justo detrás del espejo del agua: el agua lo tapa siguiendo la orilla curva y no el corte recto de la malla */
- float cR=cRig(vPm.xz,cFj,cAr),cF=texture2D(cTex,(vPm.xz+cOnda(vPm.xz)-cAr.xy)/cAr.z).r;
- #if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)
- if(cR<.99&&vPm.y>-3.&&cF>.5-max(4.,fogDepth*.002)/cK){float cy=-dot(viewMatrix[1].xyz,viewMatrix[3].xyz);/* altura de la cámara (este material no recibe cameraPosition) */
-  /* con holgura (2 % + 2 m): el plano del mar son triángulos de 3 km y su profundidad interpolada no es exacta en las aristas; sin holgura el fondo somero asomaba como rayas */
-  if(cy>vPm.y+.02)gl_FragDepthEXT=log2(1.+max(vFragDepth-1.,(vFragDepth-1.)*min(cy/(cy-vPm.y),4000.)*1.02+2.))*logDepthBufFC*.5;}
- #endif
- #endif
+    sh.fragmentShader='uniform sampler2D d1,d2,m,urbM,urbD;uniform float rep,urbK;uniform vec3 a1,a2;\n'+(extra?'varying vec3 vPm;varying vec3 vNm;vec3 aLin(vec3 c){return pow(c,vec3(2.2));}\n#ifdef T_ACANT\nuniform sampler2D tAc;\n#endif\n#ifdef T_PLAYA\nuniform sampler2D tPl,tPf;uniform vec4 areaT;\n#endif\n#ifdef T_DUNAS\nuniform sampler2D tDu;\n#endif\n#ifdef T_PUERTO\nuniform sampler2D tPu,tAs;uniform vec4 pD[12];\n#endif\n#ifdef T_CIUDAD\nuniform sampler2D tCa,tBq,tAz,tAz2,urbV;uniform vec4 ciA,dA,dB;uniform vec2 dP;\n#endif\n':'')+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n float mk=smoothstep(.35,.65,texture2D(m,vUv*7.).r);vec3 L=vec3(.2126,.7152,.0722);float c1=dot(mapTexelToLinear(texture2D(d1,vUv*rep)).rgb,L)/dot(a1,L);float c2=dot(mapTexelToLinear(texture2D(d2,vUv*rep*.8)).rgb,L)/dot(a2,L);float dd=mix(c1,c2,mk);\n diffuseColor.rgb*=mix(1.0,clamp(dd,.6,1.35),.4*(1.0-smoothstep(300.0,3500.0,fogDepth)));\n'+(extra?`
  #ifdef T_DUNAS
  {/* dunas: llanos bajos y parejos, en manchones */
   float wd=smoothstep(.972,.992,vNm.y)*smoothstep(5.,14.,vPm.y)*(1.-smoothstep(140.,300.,vPm.y))*smoothstep(.42,.62,texture2D(m,vUv*2.3+.37).r)*(1.-smoothstep(4000.,14000.,fogDepth));
@@ -2425,26 +2414,11 @@ function matTerreno(sat){const m=new THREE.MeshLambertMaterial({map:sat}),E=ESC_
  #ifdef T_PLAYA
  {/* arena: franja de playa junto al mar donde la foto satelital ve suelo claro; y donde la foto trae color de agua pero el relieve queda fuera del mar (la costa de la foto y la del relieve no casan)
      se pinta arena mojada, o roca si la orilla sube, en vez de una franja oscura. De la imagen se usa la mitad de arena, en espejo para que no haya costuras */
-  float cm=smoothstep(.3,.6,texture2D(tPf,((vPm.xz-areaT.xy)/areaT.z+.5)/areaT.w).b)*
- #ifdef T_COSTA
- mix(1.-smoothstep(.5,.5+25./cK,cF),smoothstep(-.6,.4,vPm.y),cR)
- #else
- smoothstep(-.6,.4,vPm.y)
- #endif
- ,wp=cm*(1.-smoothstep(2.6,5.,vPm.y))*smoothstep(.09,.24,dot(diffuseColor.rgb,L));vec2 qp=vPm.xz/vec2(36.,150.);
+  float cm=smoothstep(.3,.6,texture2D(tPf,((vPm.xz-areaT.xy)/areaT.z+.5)/areaT.w).b)*smoothstep(-.6,.4,vPm.y),wp=cm*(1.-smoothstep(2.6,5.,vPm.y))*smoothstep(.09,.24,dot(diffuseColor.rgb,L));vec2 qp=vPm.xz/vec2(36.,150.);
   vec3 sa=diffuseColor.rgb+.004;float rg=sa.r/sa.g,bg=sa.b/sa.g,wa=cm*max(max(1.-smoothstep(.18,.3,rg),smoothstep(1.1,1.25,bg)*(1.-smoothstep(.7,.85,rg))),(1.-smoothstep(.3,.4,rg))*smoothstep(.6,.75,bg)*(1.-smoothstep(.05,.08,dot(sa,L))));
   vec3 ar=aLin(mix(texture2D(tPl,vec2(.77+.21*abs(fract(qp.x)*2.-1.),abs(fract(qp.y)*2.-1.))).rgb,texture2D(tPl,vec2(.77+.21*abs(fract(qp.y*4.17+.3)*2.-1.),abs(fract(qp.x*.24+.6)*2.-1.))).rgb,.5));ar=mix(ar,vec3(.78,.66,.47),smoothstep(250.,1500.,fogDepth));
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*clamp(ar/vec3(.78,.66,.47),.75,1.25),ar,.4),wp*.9);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(ar*mix(.55,.8,smoothstep(.2,1.6,vPm.y)),vec3(.3,.25,.19)*(.8+.4*c2),smoothstep(3.,8.,vPm.y)),wa);
- #ifdef T_COSTA
-  /* franja de arena pegada a la orilla (de ancho irregular), sea cual sea el color de la foto, y arena mojada: más oscura a unos metros de cada lado del agua */
-  {float bj=(1.-cR)*(1.-smoothstep(1.4,3.,vPm.y)),an=.16+.26*texture2D(m,vPm.xz/173.).r;
-   diffuseColor.rgb=mix(diffuseColor.rgb,ar*cAre,.9*bj*smoothstep(.5-an,.5-.35*an,cF)*(1.-smoothstep(.5+6./cK,.5+26./cK,cF)));
-   /* y lo que la foto trae con color de agua pero quedó del lado de tierra, a pocos metros de la orilla, también es arena */
-   diffuseColor.rgb=mix(diffuseColor.rgb,ar*cAre*.85,bj*cm*smoothstep(.02,.2,cF)*(1.-smoothstep(.5-2./cK,.5+2./cK,cF))*smoothstep(.33,.42,bg)*(1.-smoothstep(.66,.78,rg))*(1.-smoothstep(.1,.15,dot(sa,L))));
-   diffuseColor.rgb*=mix(1.,.74,bj*smoothstep(.5-.7*an,.5-.5/cK,cF)*(1.-smoothstep(.5+2./cK,.5+14./cK,cF)));}
- #endif
- }
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(ar*mix(.55,.8,smoothstep(.2,1.6,vPm.y)),vec3(.3,.25,.19)*(.8+.4*c2),smoothstep(3.,8.,vPm.y)),wa);}
  #endif
 
  #ifdef T_CIUDAD
@@ -2514,62 +2488,6 @@ let negraTex=null;function texNegra(){if(!negraTex){negraTex=new THREE.DataTextu
 function pr(k){const a=(window.ARTE_INFO&&ARTE_INFO.promedio[k])||[.5,.5,.5];return new THREE.Vector3(...a.map(v=>Math.pow(v,2.2)));}
 /* agua: fotos del mar (mar-golfo, mar-cortes, mar-pacifico) como color y detalle de cerca, oleaje procedural, reflejo del cielo con Fresnel y brillo del sol;
    fondo somero turquesa y espuma en la orilla (espuma-costa) según la profundidad real del relieve. Si faltan las imágenes queda el agua procedural. */
-/* (6-dic, Jorge) costas naturales. Antes la orilla era el corte del relieve (celdas de 125 a 200 m) con el plano del mar: tramos rectos, escalones y diagonales a 45°.
-   Ahora la orilla sale de la foto satelital (2048 px por lado: 24 m en Veracruz, 44 m en Baja California Sur): cerca de la costa del relieve se mira qué es agua en la foto,
-   se queda sólo el agua unida al mar abierto y se suaviza. Ese campo (0 tierra, 255 mar) manda en todo: el agua sólo se dibuja donde dice mar, el relieve bajo que la foto
-   ve como mar se manda detrás del agua (por profundidad, sin tocar la malla), la espuma y la arena mojada siguen esa línea, y Hs (física, pangas, caminos) responde igual.
-   Una ondulación de pocos metros (senos anidados, idéntica en JS y en GLSL) le quita lo liso de cerca. En E.costaFija (el puerto y Ulúa) y junto al borde del mapa todo queda como antes. */
-let costaTex=null;
-const COSTA_GLSL=`vec2 cOnda(vec2 p){float a=sin(p.x*.0213+p.y*.0127),b=sin(p.y*.0251-p.x*.0093+1.7);float c=sin(p.x*.0061-p.y*.0079+1.3*a);return 8.*((.55+.45*c)*vec2(sin(p.x*.047+2.1*b+1.5*c),sin(p.y*.053+2.3*a-1.4*c+1.1))+(.2+.2*b)*vec2(sin(p.y*.113+1.7*a+p.x*.031),sin(p.x*.127-p.y*.029+1.9*b)));}
-float cRig(vec2 p,vec4 r,vec4 ar){float d=min(min(p.x-r.x,r.z-p.x),min(p.y-r.y,r.w-p.y)),e=min(min(p.x-ar.x,ar.x+ar.z-p.x),min(p.y-ar.y,ar.y+ar.z-p.y));return max(smoothstep(-150.,0.,d),1.-smoothstep(1.5*ar.w,3.*ar.w,e));}`;
-function costaRig(E,g,x,z){const r=E.costaFija,S=g.n*g.step,e=Math.min(x-g.x0,g.x0+S-x,z-g.z0,g.z0+S-z);return Math.max(r?sm(-150,0,Math.min(x-r[0],r[2]-x,z-r[1],r[3]-z)):0,1-sm(1.5*g.step,3*g.step,e));}
-function costaLee(C,g,x,z){const M=C.M,S=g.n*g.step,fx=cl((x-g.x0)/S*M-.5,0,M-1.001),fz=cl((z-g.z0)/S*M-.5,0,M-1.001),i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*M+i,F=C.F;return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+M]*(1-u)+F[k+M+1]*u)*v;}
-function costaH(g,x,z,h){if(costaRig(ESC_ACT,g,x,z)>=.5)return h;const a=Math.sin(x*.0213+z*.0127),b=Math.sin(z*.0251-x*.0093+1.7),c=Math.sin(x*.0061-z*.0079+1.3*a),m=8*(.55+.45*c),n=8*(.2+.2*b);
-  const f=costaLee(g.co,g,x+m*Math.sin(x*.047+2.1*b+1.5*c)+n*Math.sin(z*.113+1.7*a+x*.031),z+m*Math.sin(z*.053+2.3*a-1.4*c+1.1)+n*Math.sin(x*.127-z*.029+1.9*b));return f>127.5?Math.min(h,-1):Math.max(h,.35);}
-function costaCampo(T,E){const V=T.n+1,n=T.n,H=T.h,M=2048,S=T.size,x0=-S/2,fj=E.costaFija,d0=new Float32Array(V*V),ds=new Float32Array(V*V);
-  /* distancia a la orilla del relieve en celdas, con signo (+ tierra) */
-  for(let k=0;k<V*V;k++){d0[k]=H[k]<0?0:99;ds[k]=H[k]<0?99:0;}
-  for(const a of[d0,ds]){const pasa=(k,p,q)=>{const v=Math.min(a[k+p]+1,a[k+q]+1.41);if(v<a[k])a[k]=v;};
-    for(let j=1;j<V-1;j++)for(let i=1;i<V-1;i++){const k=j*V+i;pasa(k,-1,-V-1);pasa(k,-V,-V+1);}
-    for(let j=V-2;j>0;j--)for(let i=V-2;i>0;i--){const k=j*V+i;pasa(k,1,V+1);pasa(k,V,V-1);}}
-  for(let k=0;k<V*V;k++)d0[k]=H[k]<0?.5-ds[k]:d0[k]-.5;
-  let px=null;if(T.satImg){try{const c=document.createElement('canvas');c.width=c.height=M;const x=c.getContext('2d');x.drawImage(T.satImg,0,0,M,M);px=x.getImageData(0,0,M,M).data;}catch(e){px=null;}}
-  /* sin foto: la máscara del relieve suavizada (orilla curva en vez de escalones) */
-  if(!px){for(let k=0;k<V*V;k++)ds[k]=H[k]<0?1:0;for(let p=0;p<2;p++){const t=ds.slice();for(let j=1;j<V-1;j++)for(let i=1;i<V-1;i++){const k=j*V+i;ds[k]=(4*t[k]+2*(t[k-1]+t[k+1]+t[k-V]+t[k+V])+t[k-V-1]+t[k-V+1]+t[k+V-1]+t[k+V+1])/16;}}}
-  /* A: 0 tierra, 1 agua en la foto sobre tierra del relieve de menos de 10 m (vale si llega al mar), 3 agua del relieve que la foto confirma, 2 mar abierto o agua ya alcanzada desde él */
-  const A=new Uint8Array(M*M),pila=new Int32Array(M*M);let np=0;
-  for(let j=0;j<M;j++){const gy=(j+.5)/M*n,j0=Math.min(n-1,Math.floor(gy)),v=gy-j0,z=x0+(j+.5)/M*S;
-    for(let i=0;i<M;i++){const gx=(i+.5)/M*n,i0=Math.min(n-1,Math.floor(gx)),u=gx-i0,k=j0*V+i0,q=j*M+i,bi=a=>(a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+V]*(1-u)+a[k+V+1]*u)*v,d=bi(d0);
-      if(d<=-1.6){A[q]=2;pila[np++]=q;continue;}if(d>=5)continue;const x=x0+(i+.5)/M*S;let c;
-      if(fj&&x>fj[0]&&z>fj[1]&&x<fj[2]&&z<fj[3])c=d<0;
-      else if(px){const r=px[q*4],g=px[q*4+1],b=px[q*4+2];c=(r<.5*g||(b>g*1.08&&r<g*.9)||(b>.64*g&&(r<.72*g||(r<.86*g&&.2126*r+.7152*g+.0722*b<100))))&&(d<0||bi(H)<10);}
-      else c=bi(ds)>.5;
-      if(c)A[q]=d<0?3:1;}}
-  while(np){const q=pila[--np],i=q%M;if(i>0&&(A[q-1]&1)){A[q-1]=2;pila[np++]=q-1;}if(i<M-1&&(A[q+1]&1)){A[q+1]=2;pila[np++]=q+1;}if(q>=M&&(A[q-M]&1)){A[q-M]=2;pila[np++]=q-M;}if(q<M*M-M&&(A[q+M]&1)){A[q+M]=2;pila[np++]=q+M;}}
-  /* charcos: agua del relieve que no llega al mar. Los de menos de ~12 celdas (vértices sueltos en lagunas y esteros, que se veían como hexágonos) se rellenan */
-  for(let q0=0,lim=12*M*M/(n*n);q0<M*M;q0++){if(A[q0]!==3)continue;let a=0,b=0;A[q0]=4;pila[b++]=q0;while(a<b){const q=pila[a++],i=q%M;if(i>0&&A[q-1]===3){A[q-1]=4;pila[b++]=q-1;}if(i<M-1&&A[q+1]===3){A[q+1]=4;pila[b++]=q+1;}if(q>=M&&A[q-M]===3){A[q-M]=4;pila[b++]=q-M;}if(q<M*M-M&&A[q+M]===3){A[q+M]=4;pila[b++]=q+M;}}
-    if(b<lim)for(a=0;a<b;a++)A[pila[a]]=0;}
-  /* suavizado (tres pasadas 1-2-1 por eje, sigma ≈ 1.2 px): la orilla es la curva de nivel 127.5 y a ±2 sigma ya vale 0 o 255 */
-  let F=new Uint8Array(M*M),G=new Uint8Array(M*M);for(let q=0;q<M*M;q++)F[q]=A[q]>1?255:0;
-  for(let p=0;p<3;p++){for(let j=0;j<M;j++){const o=j*M;G[o]=(F[o]*3+F[o+1]+2)>>2;G[o+M-1]=(F[o+M-1]*3+F[o+M-2]+2)>>2;for(let i=1;i<M-1;i++)G[o+i]=(F[o+i-1]+2*F[o+i]+F[o+i+1]+2)>>2;}
-    for(let j=0;j<M;j++){const o=j*M,a=j?o-M:o,b=j<M-1?o+M:o;for(let i=0;i<M;i++)F[o+i]=(G[a+i]+2*G[o+i]+G[b+i]+2)>>2;}}
-  return{M,F,K:2.507*1.22*S/M};}
-/* por cada armado del mundo: los vértices del relieve se acomodan a la orilla fina (mar donde el campo dice mar; fondo en rampa del 2 % y playa del 4 %, para que la malla
-   cruce el nivel del mar cerca de la orilla dibujada) y se marcan las celdas costeras, donde Hs consulta el campo */
-function costaRelieve(T,E,g){if(costaTex){costaTex.dispose();costaTex=null;}const C=E.mar&&T.costa;if(!C)return;const nc=g.n,V=nc+1,H=g.h,st=g.step,mar=new Uint8Array(V*V),R=new Float32Array(V*V),Fv=new Float32Array(V*V),dl=new Float32Array(V*V),ds=new Float32Array(V*V);
-  for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i,x=g.x0+i*st,z=g.z0+j*st;R[k]=costaRig(E,g,x,z);Fv[k]=costaLee(C,g,x,z);mar[k]=R[k]>=.5?(H[k]<0?1:0):(Fv[k]>127.5?1:0);dl[k]=mar[k]?0:99;ds[k]=mar[k]?99:0;}
-  for(const a of[dl,ds]){const pasa=(k,p,q)=>{const v=Math.min(a[k+p]+1,a[k+q]+1.41);if(v<a[k])a[k]=v;};
-    for(let j=1;j<V-1;j++)for(let i=1;i<V-1;i++){const k=j*V+i;pasa(k,-1,-V-1);pasa(k,-V,-V+1);}
-    for(let j=V-2;j>0;j--)for(let i=V-2;i>0;i--){const k=j*V+i;pasa(k,1,V+1);pasa(k,V,V-1);}}
-  /* metros hasta la orilla: finos donde el campo todavía no satura; más lejos, por celdas */
-  for(let k=0;k<V*V;k++){const f=Fv[k];dl[k]=f>10&&f<245&&R[k]<.5?Math.abs(f/255-.5)*C.K:Math.max(C.K*.46,((mar[k]?ds[k]:dl[k])-.5)*st);}
-  const H0=H.slice(),cerca=new Uint8Array(V*V);
-  for(let j=1;j<V-1;j++)for(let i=1;i<V-1;i++){const k=j*V+i,r=R[k];if(r>.999)continue;const h=H0[k],a=dl[k];let hn;
-    if(mar[k])hn=Math.min(-.25,Math.max(h<0?h:-3,-.022*a));
-    else{const rp=.15+.04*a;hn=h<=0?Math.min(rp,1.5):mix(Math.min(h,rp),h,sm(3,5,h));}
-    H[k]=mix(hn,h,r);if(a<2.5*st&&r<.5)cerca[k]=1;}
-  const cc=new Uint8Array(nc*nc);for(let j=0;j<nc;j++)for(let i=0;i<nc;i++){const k=j*V+i;cc[j*nc+i]=cerca[k]|cerca[k+1]|cerca[k+V]|cerca[k+V+1];}
-  g.co=C;g.cc=cc;costaTex=new THREE.DataTexture(C.F,C.M,C.M,THREE.LuminanceFormat);costaTex.magFilter=costaTex.minFilter=THREE.LinearFilter;costaTex.needsUpdate=true;}
 let profTex=null;
 /* orilla y fondo en una textura con un texel por vértice del relieve: R = altura con signo (±8 m, fina, para la franja de espuma) */
 function texProfundidad(){const g=suelo,N=g.n+1,d=new Uint8Array(N*N*4),ds=new Float32Array(N*N),dt=new Float32Array(N*N);
@@ -2581,16 +2499,12 @@ function texProfundidad(){const g=suelo,N=g.n+1,d=new Uint8Array(N*N*4),ds=new F
     for(let j=N-2;j>0;j--)for(let i=N-2;i>0;i--){const k=j*N+i;pasa(k,1,N+1);pasa(k,N,N-1);}}
   for(let k=0;k<N*N;k++){d[k*4+1]=Math.round(cl(dt[k]/16,0,1)*255);d[k*4+2]=Math.round(cl(1-ds[k]/4,0,1)*255);}
   if(profTex)profTex.dispose();profTex=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);profTex.magFilter=profTex.minFilter=THREE.LinearFilter;profTex.needsUpdate=true;return profTex;}
-function matAgua(E){const ks=(E.mares||[]).filter(k=>texArte(k,1)),tA=ks[0]?texArte(ks[0],1):null,tB=ks[1]?texArte(ks[1],1):null,tE=texArte('espuma-costa',1),tW=E.borreguitos?texArte('espuma-mar-abierto',1):null,def={};if(tW){def.BORREGOS=1;tW.wrapS=tW.wrapT=THREE.RepeatWrapping;}if(tA)def.MAR=1;if(tB)def.DOS_MARES=1;if(tB&&E.mezclaMar)def.MEZCLA_RUIDO=1;if(tE)def.ESPUMA=1;if(costaTex)def.COSTA=1;
+function matAgua(E){const ks=(E.mares||[]).filter(k=>texArte(k,1)),tA=ks[0]?texArte(ks[0],1):null,tB=ks[1]?texArte(ks[1],1):null,tE=texArte('espuma-costa',1),tW=E.borreguitos?texArte('espuma-mar-abierto',1):null,def={};if(tW){def.BORREGOS=1;tW.wrapS=tW.wrapT=THREE.RepeatWrapping;}if(tA)def.MAR=1;if(tB)def.DOS_MARES=1;if(tB&&E.mezclaMar)def.MEZCLA_RUIDO=1;if(tE)def.ESPUMA=1;
   const u={t:{value:0},sol:{value:new THREE.Vector3(...E.sol).normalize()},profundo:{value:C(E.aguaHondo||'#0b2f4a')},somero:{value:C(E.aguaSomero||'#3fb7ab')},cielo:{value:C(E.cielo.hor)},cenit:{value:C(E.cielo.arr)},nieblaC:{value:C(E.cielo.niebla)},nieblaD:{value:new THREE.Vector2(E.cielo.cerca,E.cielo.lejos)},
-    marA:{value:tA},marB:{value:tB},espuma:{value:tE},borr:{value:tW},prof:{value:profTex},area:{value:new THREE.Vector4(suelo.x0,suelo.z0,suelo.step,suelo.n+1)},luz:{value:E.aguaLuz||1.5},costa:{value:costaTex},cFj:{value:new THREE.Vector4(...(E.costaFija||[1e9,1e9,-1e9,-1e9]))},cK:{value:suelo.co?suelo.co.K:1}};
+    marA:{value:tA},marB:{value:tB},espuma:{value:tE},borr:{value:tW},prof:{value:profTex},area:{value:new THREE.Vector4(suelo.x0,suelo.z0,suelo.step,suelo.n+1)},luz:{value:E.aguaLuz||1.5}};
   return new THREE.ShaderMaterial({uniforms:u,defines:def,transparent:true,depthWrite:false,
     vertexShader:`#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;\n#include <logdepthbuf_vertex>\n}`,
     fragmentShader:`#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float t,luz;uniform vec3 sol,profundo,somero,cielo,cenit,nieblaC;uniform vec2 nieblaD;uniform vec4 area;uniform sampler2D prof;varying vec3 vW;
-      #ifdef COSTA
-uniform sampler2D costa;uniform vec4 cFj;uniform float cK;
-${COSTA_GLSL}
-#endif
       #ifdef MAR\nuniform sampler2D marA;\n#endif\n#ifdef DOS_MARES\nuniform sampler2D marB;\n#endif\n#ifdef ESPUMA\nuniform sampler2D espuma;\n#endif\n#ifdef BORREGOS\nuniform sampler2D borr;\n#endif
       /* hash sin seno: con coordenadas grandes el sin() de muchas GPU pierde precisión y salían cuadros blancos en el mar */float h(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       vec2 g(vec2 p){float e=.05;return vec2(ns(p+vec2(e,0))-ns(p-vec2(e,0)),ns(p+vec2(0,e))-ns(p-vec2(0,e)))/(2.*e);}
@@ -2604,12 +2518,7 @@ ${COSTA_GLSL}
         vec3 c=mix(a,m,smoothstep(900.,6000.,dist))*(.86+.28*ns(p/2600.+vec2(9.2,1.3)));return c*mix(1.,clamp(lum(b)/lm,.55,1.9),.6*(1.-smoothstep(100.,1400.,dist)));}
       #endif
       void main(){\n#include <logdepthbuf_fragment>\n vec2 p=vW.xz;vec3 v=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
-        vec4 pf=texture2D(prof,clamp(((p-area.xy)/area.z+.5)/area.w,0.,1.));float dep=clamp(8.-pf.r*16.,0.,3.);
-        #ifdef COSTA
-        /* (6-dic, Jorge) costas: cerca de la orilla la profundidad (espuma, rompientes, turquesa) sale del campo fino de la costa y no de la altura de la malla */
-        float cR=cRig(p,cFj,vec4(area.xy,area.z*(area.w-1.),area.z)),cF=texture2D(costa,(p+cOnda(p)-area.xy)/(area.z*(area.w-1.))).r;dep=mix(3.*smoothstep(.5,.96,cF),dep,cR);
-        #endif
-        dep+=max(pf.g*16.-1.,0.)*area.z*.02;
+        vec4 pf=texture2D(prof,clamp(((p-area.xy)/area.z+.5)/area.w,0.,1.));float dep=clamp(8.-pf.r*16.,0.,3.)+max(pf.g*16.-1.,0.)*area.z*.02;
         vec2 d=g(p*.045+vec2(t*.05,t*.03))*.6+g(p*.13-vec2(t*.09,-t*.07))*.35+g(p*.5+vec2(t*.21,t*.17))*.18+g(p*.011+vec2(t*.01,0))*.9;
         vec3 agua=profundo;
         #ifdef MAR
@@ -2646,12 +2555,7 @@ ${COSTA_GLSL}
          float wc=clamp(smoothstep(.1,.5,w1)*.85+smoothstep(.15,.55,w2)*.5,0.,1.)*man*(1.-smoothstep(900.,4500.,dist))*smoothstep(10.,30.,dep);
          col=mix(col,vec3(.93,.96,.97)*luz,wc*.75);a=max(a,wc*.9);}
         #endif
-        float f=smoothstep(nieblaD.x,nieblaD.y,dist);a=mix(a,1.,f);
-        #ifdef COSTA
-        /* el agua sólo se ve del lado del mar de la orilla fina, con borde suave de un pixel */
-        {float e=max(1.5,dist*.0015)/cK;a*=mix(smoothstep(.5-e,.5+e,cF),1.,cR);}
-        #endif
-        gl_FragColor=vec4(mix(col,nieblaC,f),a);
+        float f=smoothstep(nieblaD.x,nieblaD.y,dist);gl_FragColor=vec4(mix(col,nieblaC,f),mix(a,1.,f));
         #include <tonemapping_fragment>\n#include <encodings_fragment>\n}`});}
 /* nubes: grupos de sprites suaves */
 let nubeTex=null;
@@ -2721,9 +2625,9 @@ function construirMundo(id){if(mundo){scene.remove(mundo);mundo.traverse(o=>{if(
   ESC_ID=id;const E=ESC_ACT=ESC[id],q=CAL==='alta',T=TERRENO[id];
   if(!T.h){const b=atob(T.datos),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a16=new Int16Array(u.buffer),N0=T.n+1;T.h=new Float32Array(a16.length);
     for(let k=0;k<a16.length;k++)T.h[k]=a16[k]/2;limpiaRelieve(T.h,N0,E.mar,T.aguaSat,(E.aplana||[]).map(([la,lo,r,h])=>{const c=T.size/T.n,px=(lo-E.centro[1])*D2R*R_T*Math.cos(E.centro[0]*D2R),pz=-(la-E.centro[0])*D2R*R_T;return[(px+T.size/2)/c,(pz+T.size/2)/c,r/c,h];}));if(E.relieve)E.relieve(T.h,N0,T.size/T.n);
-    for(let j=0;j<N0;j++)for(let i=0;i<N0;i++){const k=j*N0+i;let h=T.h[k];if(E.mar){h=Math.max(h,-300);if(h<=.6)h=Math.min(h-3,-3);}T.h[k]=h;/* (5-dic, Jorge) sin bajar a la base en la orilla: el relieve sigue en la falda lejana */}if(E.mar)T.costa=costaCampo(T,E);}
+    for(let j=0;j<N0;j++)for(let i=0;i<N0;i++){const k=j*N0+i;let h=T.h[k];if(E.mar){h=Math.max(h,-300);if(h<=.6)h=Math.min(h-3,-3);}T.h[k]=h;/* (5-dic, Jorge) sin bajar a la base en la orilla: el relieve sigue en la falda lejana */}}
   const pas=q?1:2,N=T.n/pas,st=T.size/N,N0=T.n+1,H=new Float32Array((N+1)*(N+1));for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)H[j*(N+1)+i]=T.h[j*pas*N0+i*pas];
-  E.area={x0:-T.size/2,z0:-T.size/2,size:T.size};const a=E.area;suelo={n:N,step:st,x0:a.x0,z0:a.z0,h:H};costaRelieve(T,E,suelo);if(E.mar)texProfundidad();
+  E.area={x0:-T.size/2,z0:-T.size/2,size:T.size};const a=E.area;suelo={n:N,step:st,x0:a.x0,z0:a.z0,h:H};if(E.mar)texProfundidad();
   const geo=new THREE.PlaneGeometry(a.size,a.size,N,N),pos=geo.attributes.position;
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i;pos.setXYZ(k,a.x0+i*st,H[k],a.z0+j*st);}geo.computeVertexNormals();
   let sat=null;if(satTex){satTex.dispose();satTex=null;}if(window.SATELITE&&SATELITE[id]){const pre=T.satImg,img=pre||new Image();sat=satTex=new THREE.Texture(img);if(pre)sat.needsUpdate=true;else{img.onload=()=>{sat.needsUpdate=true;};img.src=SATELITE[id];}sat.encoding=THREE.sRGBEncoding;sat.anisotropy=renderer.capabilities.getMaxAnisotropy();sat.minFilter=THREE.LinearMipmapLinearFilter;}
