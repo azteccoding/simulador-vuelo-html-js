@@ -619,7 +619,7 @@ function helice(p,palas,R,col,z,y=0,cono='#b9b9b9'){const g=new THREE.Group();g.
   p.add(g);p.userData.helice=g;return g;}
 /* (5-dic) el piloto es Jorge: su foto en busto (piloto-<avión>.png; mientras no haya una propia, la del F-5; el Stuka lleva la suya) mirando hacia la cámara; desde la cabina solo se ve al voltear hacia atrás, sentado en su asiento */
 const PILOTOS=[];
-function piloto(p,x,y,z,w0){const k=window.ARTE&&(ARTE['piloto-'+AV_ID]?'piloto-'+AV_ID:ARTE['piloto-f5']?'piloto-f5':null);
+function piloto(p,x,y,z,w0){const k=w0!==-1&&window.ARTE&&(ARTE['piloto-'+AV_ID]?'piloto-'+AV_ID:ARTE['piloto-f5']?'piloto-f5':null);
   if(k){/* foto de frente, de un solo lado: su cara se ve solo cuando la cámara le da la vuelta al avión y lo mira de frente; desde atrás y de lado queda el casco */const t=texArte(k),asp=(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1,w=w0||.6,h=w/asp,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,alphaTest:.5,transparent:true,side:THREE.FrontSide}));
     m.material.emissive=new THREE.Color('#ffffff');m.material.emissiveMap=t;m.material.emissiveIntensity=.35;m.rotation.y=Math.PI;m.position.set(x,y-.06+h*(.5-.22),z-.15);p.add(m);PILOTOS.push(m);}
   malla(p,new THREE.SphereGeometry(.13,14,10),MP('#4a3526',.85),x,y,z);malla(p,new THREE.CylinderGeometry(.18,.22,.4,12),MP('#3a3a2e',.9),x,y-.32,z);}
@@ -685,7 +685,7 @@ const MODELOS={
     ala(g,{semi:1.7,cr:1.25,ct:.85,t:.08,y0:.15,z0:3.9},Cm);aleta(g,{semi:1.5,cr:1.6,ct:.8,t:.08,z0:3.6,yb:.3,flecha:35},MP('#f4f5f6',.35,.05));
     const t=new THREE.Group();t.name='fijo';g.add(t);tubo(t,[0,-.4,-2.4],[0,-1.05,-2.45],.05,MP('#bbb',.4,.6));rueda(t,.2,.12,0,-1.1,-2.45);
     for(const s of[-1,1]){tubo(t,[s*.4,-.5,.1],[s*1.25,-1.0,.15],.05,MP('#e6e6e6',.4,.3));rueda(t,.24,.14,s*1.25,-1.05,.15);const pn=malla(t,new THREE.SphereGeometry(.22,14,10),MP('#f4f5f6',.35,.05),s*1.25,-1.0,.12);pn.scale.set(.6,1,2.2);}
-    piloto(g,0,.62,-.55,.42);helice(g,2,.95,'#2a2a2a',-3.05,0,'#f4f5f6');return g;}
+    piloto(g,0,.68,-.55,-1);helice(g,2,.95,'#2a2a2a',-3.05,0,'#f4f5f6');return g;}
 };
 // Cámaras por avión: cabina = ojo del piloto; nariz = cámara de hélice.
 const CAMS={triplano:{cab:[0,.86,.32],nar:[0,.05,-2.75],dist:13},stuka:{cab:[0,.78,-1.15],nar:[0,-.1,-6.3],dist:20},zero:{cab:[0,.74,-.38],nar:[0,0,-4.5],dist:17},f5:{cab:[0,.76,-2.95],nar:[0,0,-7.6],dist:17},avioneta:{cab:[0,.82,-.5],nar:[0,-.05,-3.5],dist:15}};
