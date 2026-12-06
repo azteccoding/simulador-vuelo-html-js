@@ -870,7 +870,7 @@ const MODELOS={
     const t=new THREE.Group();t.name='fijo';g.add(t);ala(t,{semi:.9,cr:.4,ct:.4,t:.12,y0:-1.15,z0:-1.3},R);rueda(t,.36,.12,.85,-1.15,-1.1);rueda(t,.36,.12,-.85,-1.15,-1.1);
     piloto(g,0,.72,.35);helice(g,2,1.3,'#6b4428',-2.35,0,'#2b2b2b');return g;},
   stuka(){const g=new THREE.Group(),Cm=MP('#ffffff',.65,.05,{vertexColors:true}),top='#3a4430',bot='#8ea3b4';
-    malla(g,bicolor(fuselaje([[-5.55,.25],[-5.3,.62],[-4.6,.72],[-3,.74],[-1,.72],[1,.62],[3,.42],[4.8,.2],[5.6,.08]],.82,1.08),top,bot),Cm);
+    g.userData.fus=malla(g,bicolor(fuselaje([[-5.55,.25],[-5.3,.62],[-4.6,.72],[-3,.74],[-1,.72],[1,.62],[3,.42],[4.8,.2],[5.6,.08]],.82,1.08),top,bot),Cm);
     malla(g,new THREE.BoxGeometry(1.0,.55,1.3),MP('#2e3328',.7),0,-.85,-4.3);
     const can=malla(g,new THREE.SphereGeometry(.62,20,12,0,PI*2,0,PI/2),VIDRIO(),0,.62,-.6);can.scale.set(.85,.85,3.4);
     const gul=y=>y<2.3?-y*Math.tan(14*D2R):-2.3*Math.tan(14*D2R)+(y-2.3)*Math.tan(8*D2R);
@@ -3166,6 +3166,7 @@ function bucle(now){requestAnimationFrame(bucle);let dt=Math.min(.1,(now-tPrev)/
   {const h=modelo&&modelo.userData.helice,d=h&&h.getObjectByName('disco');{const bj=h&&h.getObjectByName('buje');if(bj){/* (6-dic, Jorge) en cabina del Stuka no se ve la bola amarilla: queda un buje chico y oscuro que une las palas */const c1=AV_ID==='stuka'&&camModo===1;if(bj.userData.c0==null){bj.material=bj.material.clone();/* MP() comparte materiales: copia propia para no oscurecer otras piezas del mismo color */bj.userData.c0=bj.material.color.getHex();}bj.visible=true;bj.scale.setScalar(c1?.6:1);bj.material.color.setHex(c1?0x242424:bj.userData.c0);}}if(d){const v=jugando?(tel&&tel.rpm!=null?tel.rpm:ctl.potencia):.6;d.material.opacity=v>.3?(camModo===0?.16:.07):0;h.children.forEach(o=>{if(o.isGroup)o.visible=v<.45||camModo!==2;});}
     if(h&&h.userData.img&&h.userData.img.length){/* hélice con imagen cuando se ve de frente o por detrás */const ax=_ha.set(0,0,-1).applyQuaternion(h.getWorldQuaternion(_hq)),dc=_hv.copy(camera.position).sub(h.getWorldPosition(_hp)).normalize().dot(ax),im=camModo===1||Math.abs(dc)>.55;
       h.userData.img.forEach(m=>m.visible=im);if(im){h.children.forEach(o=>{if(o.isGroup)o.visible=false;});const bj=h.getObjectByName('buje');if(bj)bj.visible=false;}}}
+  if(modelo&&modelo.userData.fus)modelo.userData.fus.visible=camModo!==1;/* (6-dic, Jorge) Stuka: sin la raya gris del fuselaje en cabina */
   const h=modelo&&modelo.userData.helice;if(h)h.rotation.z+=dt*(jugando?((sis.motor==='ok'?8:0)+60*(tel&&tel.rpm!=null?tel.rpm:ctl.potencia)):20);if(jugando)humo(dt);
   if(modelo){modelo.traverse(o=>{if(o.name==='tren')o.visible=ctl.tren||!jugando;if(o.name==='llama'||o.name==='toberaFuego')o.visible=ctl.post&&jugando;if(o.name==='toberaNegra')o.visible=!(ctl.post&&jugando);});}
   if(modelo)camara(dt,!jugando);if(cielo)cielo.position.copy(camera.position);if(ESC_ACT&&ESC_ACT.frame)ESC_ACT.frame(camera.position);orientaNubes();destello();if(!inicioPad())
