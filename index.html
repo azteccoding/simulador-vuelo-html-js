@@ -108,6 +108,7 @@ table.map td,table.map th{border-bottom:1px solid var(--line);padding:6px 8px;te
       <label><input type="checkbox" id="optAsis" checked> Asistencia de vuelo (estabilizador)</label>
       <label><input type="checkbox" id="optInv"> Invertir cabeceo</label>
       <label><input type="checkbox" id="optSon" checked> Sonido</label>
+      <label><input type="checkbox" id="optFps"> Mostrar cuadros por segundo (FPS)</label>
       <label>Combustible al despegar <select id="optComb"><option value="lleno">Lleno</option><option value="mitad">Mitad</option><option value="reserva">Reserva (práctica de falla)</option></select></label>
       <label><input type="checkbox" id="optFallas"> Fallas de motor de práctica (al azar)</label>
       <label>Calidad <select id="optCal"><option value="alta">PC (alta)</option><option value="baja">Ligera</option></select></label>
@@ -3074,7 +3075,11 @@ function bucle(now){requestAnimationFrame(bucle);let dt=Math.min(.1,(now-tPrev)/
   const h=modelo&&modelo.userData.helice;if(h)h.rotation.z+=dt*(jugando?((sis.motor==='ok'?8:0)+60*(tel&&tel.rpm!=null?tel.rpm:ctl.potencia)):20);if(jugando)humo(dt);
   if(modelo){modelo.traverse(o=>{if(o.name==='tren')o.visible=ctl.tren||!jugando;if(o.name==='llama'||o.name==='toberaFuego')o.visible=ctl.post&&jugando;if(o.name==='toberaNegra')o.visible=!(ctl.post&&jugando);});}
   if(modelo)camara(dt,!jugando);if(cielo)cielo.position.copy(camera.position);if(ESC_ACT&&ESC_ACT.frame)ESC_ACT.frame(camera.position);orientaNubes();destello();if(!inicioPad())
-  navMenus();if(jugando)hud(dt);sonido(tTot);renderer.render(scene,camera);}
+  navMenus();if(jugando)hud(dt);sonido(tTot);renderer.render(scene,camera);fpsCuenta();}
+/* (7-dic, Jorge) contador de FPS: apagado por defecto; se activa en el menú de inicio y se guarda */
+const fpsDiv=document.createElement('div');fpsDiv.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;font:600 12px monospace;color:#9f9;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:3px;pointer-events:none;display:none';document.body.appendChild(fpsDiv);
+let fpsN=0,fpsT=performance.now();function fpsCuenta(){if(fpsDiv.style.display==='none')return;fpsN++;const t=performance.now();if(t-fpsT>=500){fpsDiv.textContent=Math.round(fpsN*1000/(t-fpsT))+' FPS';fpsN=0;fpsT=t;}}
+{const o=document.getElementById('optFps');try{o.checked=localStorage.getItem('cielos-fps')==='1';}catch(e){}const ap=()=>{fpsDiv.style.display=o.checked?'block':'none';fpsN=0;fpsT=performance.now();try{localStorage.setItem('cielos-fps',o.checked?'1':'0');}catch(e){}};o.addEventListener('change',ap);ap();}
 
 /* ============ MENÚ ============ */
 function tarjetas(){const av=F.AVIONES;$('#filaAv').innerHTML=Object.keys(MODELOS).map(id=>{const a=av[id]||{};return `<button class="card${id===AV_ID?' on':''}" data-av="${id}"><strong>${esc(a.nombre||id)}</strong><small>${esc(a.inspiradoEn||'')}</small><span class="dat"><span>${Math.round(a.vMaxKmh||0)} km/h</span><span>${Math.round(a.techoM||0)} m techo</span><span>${Math.round(a.masaKg||0)} kg</span></span></button>`;}).join('');
