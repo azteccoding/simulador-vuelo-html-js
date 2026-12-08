@@ -1683,7 +1683,7 @@ const ESC={
     const paleta=['#d39a45','#b8553f','#3f6c9e','#c97393','#6f9455','#dcc06e','#8a6aa0','#d88447','#5aa1ab','#a8473a','#e8e0cf','#d4b47a'];
     const libre=[[21.0154,-101.2557,58],[21.0177,-101.2566,45],[21.0172,-101.2570,62],[21.0186,-101.2563,14],[21.0167,-101.2549,48],[21.0189,-101.2593,48]].map(([la,lo,rr])=>[...P(la,lo),rr]);
     {const t=P(21.0167,-101.2549);libre.push([t[0]-6,t[1]-78,50]);}/* Jardín de la Unión */
-    libre.push([...P(21.0163,-101.2576),48]);/* túnel del Callejón del Beso */
+    libre.push([...P(21.0163,-101.2576),30]);/* entrada del túnel del Callejón del Beso */
     /* huellas completas de los hitos que se salen de su círculo: [x, z, giro, ancho, fondo] */
     const giro=(p,ry,lx,lz)=>[p[0]+lx*Math.cos(ry)+lz*Math.sin(ry),p[1]-lx*Math.sin(ry)+lz*Math.cos(ry)],rects=[];
     {const pz=P(21.0172,-101.2570),un=P(21.0186,-101.2563),al=P(21.0189,-101.2593),pi=P(21.0154,-101.2557),pr=P(21.0105,-101.2420);
@@ -1853,17 +1853,31 @@ const ESC={
         cy(k,6.3,6.3,.5,'#2b3b2f',0,6.6,0,0,0,0,8);cy(k,.4,6.4,2.6,'#3e5a46',0,8.1,0,0,0,0,8);cy(k,.12,.3,1.6,'#c9a54a',0,10.1,0,0,0,0,6);}
     });
     // Túnel y puente junto al Callejón del Beso: rampa empedrada que baja a la calle subterránea, arco de cantera, muros de mampostería y barandales de hierro
-    this.tunel=P(21.0163,-101.2576);{const [tx,tz]=this.tunel,ry=.5,cs=Math.cos(ry),sn=Math.sin(ry),base=Hs(tx,tz)-1,W=9,L=70;
+    this.tunel=P(21.0163,-101.2576);{const [tx,tz]=this.tunel,ry=.5,cs=Math.cos(ry),sn=Math.sin(ry),base=Hs(tx,tz)-1,W=9,L=28;/* (8-dic, Jorge) solo la entrada: rampa corta hasta el arco (el túnel sigue bajo tierra) */
       const hl=(lx,lz)=>Hs(tx+lx*cs+lz*sn,tz-lx*sn+lz*cs)-base;let hMax=-1e9;for(let z=-L/2;z<=L/2;z+=5)for(const x of[-W/2-1,0,W/2+1])hMax=Math.max(hMax,hl(x,z));
       const yE=hl(0,L/2)-.25,yP=Math.min(hl(0,-L/2),yE)-7.5,top=hMax+1.1,piso=y=>y;
       const tu=new THREE.Group();tu.position.set(tx,base,tz);tu.rotation.y=ry;g.add(tu);const pre=[];
       const mat=(k,col,rx,ryp)=>{const t=texArte(k,1);if(t&&rx)t.repeat.set(rx,ryp);return t?new THREE.MeshLambertMaterial({map:t}):M(col);};
       const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,Math.hypot(L,yE-yP)),mat('adoquin','#7a7068',3,22).isMeshLambertMaterial&&texArte('adoquin')?mat('adoquin','#7a7068',3,22):new THREE.MeshLambertMaterial({map:(()=>{const t=texArte('calle-empedrada',1)||texEmpedrado();return t;})()}));
-      fl.rotation.x=-PI/2+Math.atan2(yE-yP,L);fl.position.set(0,(yE+yP)/2,0);tu.add(fl);pre.push(fl);
+      fl.rotation.x=-PI/2-Math.atan2(yE-yP,L);/* (8-dic) baja hacia el arco */fl.position.set(0,(yE+yP)/2,0);tu.add(fl);pre.push(fl);
       const mMuro=mat('muro-mamposteria','#8b7560',L/14,1);
-      for(const sx of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,top-yP+1,L),mMuro);m.position.set(sx*(W/2+.6),(top+yP-1)/2,0);tu.add(m);pre.push(m);bx(tu,1.5,.3,L,'#c9a894',sx*(W/2+.6),top+.15,0);}
+      /* (8-dic, Jorge) muros que siguen el terreno: su borde queda a 0.9 m sobre la banqueta de cada lado (antes salían de la tierra a una altura fija) */
+      const nS=Math.ceil(L/2),yPiso=z=>yP+(z+L/2)/L*(yE-yP),yBorde=(sx,z)=>Math.max(hl(sx*(W/2+1.2),z),yPiso(z)+.6)+.9,tira=(sx,xx,y0f,y1f,mt,up)=>{const P=[],U=[],I=[];
+        for(let i=0;i<=nS;i++){const z=-L/2+L*i/nS;P.push(xx,y0f(z),z,xx,y1f(z),z);U.push(z/(up||4),0,z/(up||4),1);if(i<nS){const a=2*i;sx>0?I.push(a,a+2,a+1,a+1,a+2,a+3):I.push(a,a+1,a+2,a+1,a+3,a+2);}}
+        const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));ge.setIndex(I);ge.computeVertexNormals();const m=new THREE.Mesh(ge,mt);tu.add(m);return m;};
+      const mM2=mMuro.clone();if(mM2.map){mM2.map=mM2.map.clone();mM2.map.wrapS=mM2.map.wrapT=THREE.RepeatWrapping;mM2.map.repeat.set(1,1);mM2.map.needsUpdate=true;}mM2.side=THREE.DoubleSide;
+      const mCap=M('#c9a894');mCap.side=THREE.DoubleSide;
+      for(const sx of[-1,1]){pre.push(tira(sx,sx*W/2,z=>yPiso(z)-.3,z=>yBorde(sx,z),mM2,4));
+        /* remate de cantera encima del muro */const P=[],I=[];for(let i=0;i<=nS;i++){const z=-L/2+L*i/nS,y=yBorde(sx,z)+.05;P.push(sx*W/2,y,z,sx*(W/2+1.2),y,z);if(i<nS){const a=2*i;I.push(a,a+2,a+1,a+1,a+2,a+3);}}
+        const gc=new THREE.BufferGeometry();gc.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gc.setIndex(I);gc.computeVertexNormals();tu.add(new THREE.Mesh(gc,mCap));
+        /* muro exterior hasta el suelo, por si el terreno baja */pre.push(tira(-sx,sx*(W/2+1.2),z=>Math.min(hl(sx*(W/2+1.2),z),yBorde(sx,z))-.5,z=>yBorde(sx,z),mM2,4));}
+      /* (8-dic, Jorge) calles empedradas a nivel del suelo a ambos lados de la rampa, como en la foto del túnel */
+      {const tE=texArte('calle-empedrada',1)||texArte('adoquin',1),wC=7,lC=L+14;if(tE)tE.repeat.set(2,lC/7);const mC=tE?new THREE.MeshLambertMaterial({map:tE}):M('#8a7d70');
+        for(const sx of[-1,1]){const ge=new THREE.PlaneGeometry(wC,lC,2,Math.ceil(lC/4));ge.rotateX(-PI/2);const pa=ge.attributes.position;
+          for(let i=0;i<pa.count;i++){const x=pa.getX(i)+sx*(W/2+1.2+wC/2),z=pa.getZ(i)-4;pa.setX(i,x);pa.setZ(i,z);pa.setY(i,hl(x,z)+.18);}
+          ge.computeVertexNormals();tu.add(new THREE.Mesh(ge,mC));}}
       /* barandales */
-      const tb=texArte('barandal',1);for(const sx of[-1,1]){if(tb){tb.repeat.set(L/8,1);const b2=new THREE.Mesh(new THREE.PlaneGeometry(L,1.3),new THREE.MeshLambertMaterial({map:tb,transparent:true,alphaTest:.5,side:THREE.DoubleSide}));b2.position.set(sx*(W/2+.6),top+.95,0);b2.rotation.y=PI/2;tu.add(b2);}
+      const tb=texArte('barandal',1);for(const sx of[-1,1]){if(tb){tb.repeat.set(L/8,1);tb.repeat.set(1,1);tira(sx,sx*(W/2+.6),z=>yBorde(sx,z)+.05,z=>yBorde(sx,z)+1.35,new THREE.MeshLambertMaterial({map:tb,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),8);}
         else{const n=Math.floor(L/.25),ge=new THREE.BoxGeometry(.04,1.1,.04),ins=new THREE.InstancedMesh(ge,M('#151515'),n),m4=new THREE.Matrix4();for(let i=0;i<n;i++){m4.makeTranslation(sx*(W/2+.6),top+.85,-L/2+i*.25);ins.setMatrixAt(i,m4);}tu.add(ins);bx(tu,.08,.08,L,'#151515',sx*(W/2+.6),top+1.42,0);for(let z=-L/2;z<=L/2;z+=6)bx(tu,.14,1.3,.14,'#151515',sx*(W/2+.6),top+.95,z);}}
       /* portal con arco y puente peatonal encima */
       const pAlto=top-yP+2.2;const pm=new THREE.Mesh(new THREE.BoxGeometry(W+10,pAlto,3),mMuro);pm.position.set(0,yP+pAlto/2,-L/2-1.5);tu.add(pm);pre.push(pm);
@@ -1872,9 +1886,9 @@ const ESC={
         const hu=new THREE.Mesh(new THREE.ShapeGeometry(sh,16),new THREE.MeshBasicMaterial({color:'#0b0b0b'}));hu.position.set(0,yP+.02,-L/2+.03);tu.add(hu);pre.push(hu);
         const ar=new THREE.Mesh(new THREE.RingGeometry(ra,ra+.9,18,1,0,PI),M('#c9a08a'));ar.position.set(0,yP+hR,-L/2+.05);tu.add(ar);pre.push(ar);}
       bx(tu,W+10,.25,6,'#a8988a',0,top+.15,-L/2-3);for(const sx of[-1,1])bx(tu,.6,.9,6,'#c9a894',sx*(W/2+4.6),top+.7,-L/2-3);bx(tu,W+10,.9,.6,'#c9a894',0,top+.7,-L/2+.2);
-      for(const z of[-L/2-2,L/2-6,0])for(const sx of[-1,1]){cy(tu,.1,.14,4.2,'#1a1a1a',sx*(W/2+2.2),top+2.1,z);sp(tu,.4,'#ffe7b0',sx*(W/2+2.2),top+4.3,z);}
+      for(const z of[-L/2-2,L/2-6,0])for(const sx of[-1,1]){{const yl=hl(sx*(W/2+2.2),z);cy(tu,.1,.14,4.2,'#1a1a1a',sx*(W/2+2.2),yl+2.1,z);sp(tu,.4,'#ffe7b0',sx*(W/2+2.2),yl+4.3,z);}}
       /* máscara: oculta el relieve dentro de la zanja (se dibuja antes que el terreno y solo escribe profundidad) */
-      pre.forEach(o=>o.renderOrder=-2);const mk=new THREE.Mesh(new THREE.PlaneGeometry(W-.1,L-.2),new THREE.MeshBasicMaterial({colorWrite:false}));mk.rotation.x=-PI/2;mk.position.set(0,top+.3,0);/* solo una tapa horizontal: no oculta lo que hay detrás al verla de lado */mk.renderOrder=-1;tu.add(mk);}
+      pre.forEach(o=>o.renderOrder=-2);const gmk=new THREE.PlaneGeometry(W-.1,L-4,1,nS);gmk.rotateX(-PI/2);gmk.translate(0,0,-1.9);{const pa=gmk.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);pa.setY(i,yBorde(x>0?1:-1,z)-.55);}}/* (8-dic) la tapa sigue el borde de los muros: no recorta el terreno de alrededor */const mk=new THREE.Mesh(gmk,new THREE.MeshBasicMaterial({colorWrite:false}));/* solo una tapa horizontal: no oculta lo que hay detrás al verla de lado */mk.renderOrder=-1;tu.add(mk);}
     this.alhondiga=P(21.0189,-101.2593);pon(this.alhondiga,a=>{bx(a,56,16,56,'#c7a97c',0,8);bx(a,58,2,58,'#9c8560',0,16.5);bx(a,36,1,36,'#6b5b44',0,17);if(texArte('fachada-alhondiga')){/* Alhóndiga de Granaditas con las imágenes de ChatGPT; al este, la explanada de concreto */
         a.children.forEach(c=>c.visible=false);const ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||2.3,L=64,Hf=L/ap('fachada-alhondiga'),Hl=L/ap('lateral-alhondiga'),Hl2=L/ap('lateral2-alhondiga'),Hc=Math.min(Hf,Hl)*.86;
         const ar=texArte('alhondiga-arriba');bx(a,L-1.6,Hc,L-1.6,'#c2a57c',0,Hc/2-1,0);
@@ -1896,7 +1910,14 @@ const ESC={
       const fuego=cy(cuerpo,0,1.2,2.6,'#d06a2a',-5.6,34.6,-.8);
       tubo(cuerpo,[3,17.2,0],[3.6,12,1],.9,R);sp(cuerpo,1,R,3.7,11.4,1);
       /* con la imagen frontal y la lateral de ChatGPT se arma en cruz y se oculta el modelo geométrico */
-      if(texArte('pipila-estatua')&&texArte('pipila-lado')){pp.children.forEach(c=>c.visible=false);const H=30,ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||.45;bx(pp,30,1.5,30,'#8f8676',0,.75);[fachadaArte(pp,'pipila-estatua',H*ap('pipila-estatua'),H,0,1.5+H/2,0,0),fachadaArte(pp,'pipila-lado',H*ap('pipila-lado'),H,0,1.5+H/2,0,PI/2)].forEach(m=>{if(m){/* la luz ya viene en la foto: se ilumina siempre para que la cantera rosa no se vea oscura a contraluz */m.material.emissive=new THREE.Color('#ffffff');m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.62;}});}
+      /* (8-dic, Jorge) Pípila con volumen, como el Cristo del Cubilete: cuatro vistas (frente, espalda y los dos costados), cada una solo por su lado, la vista de arriba al sobrevolarlo y la plataforma de cantera */
+      if(texArte('pipila-espalda')&&texArte('pipila-lado-izquierdo')){pp.children.forEach(c=>c.visible=false);const H=30,ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||.45,luz=m=>{m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=.62;return m;};
+        {const tC=texArte('pipila-cantera',6),mb=new THREE.MeshLambertMaterial({map:tC,color:tC?'#ffffff':'#8f8676'});const b=new THREE.Mesh(new THREE.BoxGeometry(30,1.5,30),mb);b.position.y=.75;pp.add(b);}
+        for(const [k,ry,esp] of [['pipila-estatua',0,1],['pipila-espalda',PI,-1],['pipila-lado-izquierdo',PI/2,1],['pipila-lado-izquierdo',-PI/2,-1]]){const t=texArte(k);if(!t)continue;
+          const m=new THREE.Mesh(new THREE.PlaneGeometry(H*ap(k),H),luz(new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5})));m.position.y=1.5+H/2;m.rotation.y=ry;m.scale.x=esp;pp.add(m);}
+        {const t=texArte('pipila-arriba');if(t){const w=H*ap('pipila-estatua')*1.05,m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/ap('pipila-arriba')),luz(new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5})));m.rotation.x=-PI/2;m.position.y=1.5+H*.8;pp.add(m);
+          const v=new THREE.Vector3();m.visible=false;pp.children[pp.children.length-2].onBeforeRender=(r,sc,cam)=>{m.getWorldPosition(v);const dy=cam.position.y-v.y,dh=Math.hypot(cam.position.x-v.x,cam.position.z-v.z);m.visible=dy>dh*1.4;};}}}
+      else if(texArte('pipila-estatua')&&texArte('pipila-lado')){pp.children.forEach(c=>c.visible=false);const H=30,ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||.45;bx(pp,30,1.5,30,'#8f8676',0,.75);[fachadaArte(pp,'pipila-estatua',H*ap('pipila-estatua'),H,0,1.5+H/2,0,0),fachadaArte(pp,'pipila-lado',H*ap('pipila-lado'),H,0,1.5+H/2,0,PI/2)].forEach(m=>{if(m){/* la luz ya viene en la foto: se ilumina siempre para que la cantera rosa no se vea oscura a contraluz */m.material.emissive=new THREE.Color('#ffffff');m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.62;}});}
       else fachadaArte(pp,'pipila-estatua',14,28,0,30,-3.2,0,R);
       /* Mirador del Pípila: explanada empedrada alrededor del monumento y balcón con balaustrada de cantera hacia la ciudad (lado +z local = norte) */
       const emp=texArte('calle-empedrada',1)||texEmpedrado();const mEmp=new THREE.MeshLambertMaterial({map:emp});
