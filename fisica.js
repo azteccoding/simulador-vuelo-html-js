@@ -676,10 +676,13 @@
     if (N < 0) N = 0;
     var mu = av.muRodadura + (frenos ? av.muFreno : 0), Fr = mu * N;
     var a = (T * Math.cos(alfa) - D) / av.masaKg - G0 * Math.sin(pend), dv = Fr / av.masaKg * dt;
+    // (8-dic, Jorge) parado, el avión no arranca hasta que el empuje vence la fricción de arranque (1.5 veces la de rodadura): con el motor casi en ralentí no se arrastra
+    if (v === 0 && T * Math.cos(alfa) - D < 1.5 * Fr && Math.abs(G0 * Math.sin(pend)) * av.masaKg < 1.5 * Fr) a = 0;
     v += a * dt;
     if (v > dv) v -= dv; else if (v < -dv) v += dv; else v = 0;
     // dirección con el timón / rueda
-    var av2 = v < 0 ? -v : v, giro = av2 / 12; if (giro > 0.5) giro = 0.5; if (av2 > 12 && 5 / av2 < giro) giro = 5 / av2;
+    // (8-dic, Jorge) casi parado no gira: la rueda necesita rodar para hacer fricción; empieza a 2 m/s (7 km/h) y crece con la velocidad
+    var av2 = v < 0 ? -v : v, giro = (av2 - 2) / 12; if (giro < 0) giro = 0; if (giro > 0.5) giro = 0.5; if (av2 > 12 && 5 / av2 < giro) giro = 5 / av2;
     psi += gui * giro * dt * (v >= 0 ? 1 : -1);
     // cabeceo: actitud en tierra, la cola sube con la velocidad y el mando atrás rota
     var s = suave(0.3, 0.75, Vd * Math.sqrt(aSigma) / av.vS1), rot = aSp - 0.05; if (rot > 0.26) rot = 0.26;
