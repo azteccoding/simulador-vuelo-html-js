@@ -2264,7 +2264,7 @@ const ESC={
           for(let f=0;f<P.count;f+=3){a.fromBufferAttribute(P,f);b.fromBufferAttribute(P,f+1);e.fromBufferAttribute(P,f+2);nn.subVectors(e,b).cross(new THREE.Vector3().subVectors(a,b)).normalize();
             let cl;if(Math.abs(nn.z)>.7)cl=0;else if(nn.y>Math.abs(nn.x)*.8)cl=1;else if(nn.y<-.5)cl=4;else if(nn.x>0)cl=mF?2:0;else cl=mB?3:0;
             for(const p of [f,f+1,f+2]){const X=P.getX(p),Y=P.getY(p),Z=P.getZ(p);G[cl].push(X,Y,Z);
-              if(cl===0)U[0].push(X/L+.5-(Math.abs(nn.z)>.7?0:Math.sign(nn.x)*2/N),Y/H);else if(cl===1)U[1].push(X/L+.5,1-(.5+Z/Wi));else if(cl===2)U[2].push(.5-Z/Wf,Y/H);else if(cl===3)U[3].push(.5+Z/Wb,Y/H);else U[4].push(.5,.5);}}
+              if(cl===0)U[0].push(X/L+.5-(Math.abs(nn.z)>.7?0:Math.sign(nn.x)*2/N),Y/H);else if(cl===1)U[1].push(X/L+.5,1-(.5+Z/Wi));else if(cl===2)U[2].push(.5-Z/W,Y/H);else if(cl===3)U[3].push(.5+Z/W,Y/H);/* (8-dic, Jorge) frente y atrás estirados al ancho exacto del vehículo: las calaveras de atrás quedan en la orilla, junto a las del costado */else U[4].push(.5,.5);}}
           const geo=new THREE.BufferGeometry(),pos=[].concat(...G),uv=[].concat(...U);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));let o=0;G.forEach((q,i)=>{if(q.length){geo.addGroup(o,q.length/3,i);o+=q.length/3;}});geo.computeVertexNormals();
           S.geo=geo;S.mat=[mL,mA,mF||mL,mB||mL,mD];S.cbs.forEach(f=>f(S));S.cbs=null;});};
       const hazVeh=T2=>{const gr=new THREE.Group();gr.rotation.order='YZX';g.add(gr);const sideOK=texArte(T2.lado);
