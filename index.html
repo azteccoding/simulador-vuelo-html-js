@@ -1912,11 +1912,16 @@ const ESC={
       /* con la imagen frontal y la lateral de ChatGPT se arma en cruz y se oculta el modelo geométrico */
       /* (8-dic, Jorge) Pípila con volumen, como el Cristo del Cubilete: cuatro vistas (frente, espalda y los dos costados), cada una solo por su lado, la vista de arriba al sobrevolarlo y la plataforma de cantera */
       if(texArte('pipila-espalda')&&texArte('pipila-lado-izquierdo')){pp.children.forEach(c=>c.visible=false);const H=30,ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||.45,luz=m=>{m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=.62;return m;};
-        {const tC=texArte('pipila-cantera',6),mb=new THREE.MeshLambertMaterial({map:tC,color:tC?'#ffffff':'#8f8676'});const b=new THREE.Mesh(new THREE.BoxGeometry(30,1.5,30),mb);b.position.y=.75;pp.add(b);}
-        for(const [k,ry,esp] of [['pipila-estatua',0,1],['pipila-espalda',PI,-1],['pipila-lado-izquierdo',PI/2,1],['pipila-lado-izquierdo',-PI/2,-1]]){const t=texArte(k);if(!t)continue;
-          const m=new THREE.Mesh(new THREE.PlaneGeometry(H*ap(k),H),luz(new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5})));m.position.y=1.5+H/2;m.rotation.y=ry;m.scale.x=esp;pp.add(m);}
+        {const tC=texArte('pipila-cantera',6),mb=new THREE.MeshLambertMaterial({map:tC,color:tC?'#ffffff':'#8f8676'});var baseP=new THREE.Mesh(new THREE.BoxGeometry(30,1.5,30),mb);baseP.position.y=.75;pp.add(baseP);}
+        /* (8-dic, Jorge: "parece cortado") las vistas ya no van en cruz (en 3/4 se veía el corte entre el costado y la espalda): cada vista gira para mirar a la cámara
+           y solo se ve la del lado desde donde se mira (cambia a los 45°; fundidas se veía doble) */
+        const VP=[];for(const [k,ry,esp] of [['pipila-estatua',0,1],['pipila-espalda',PI,-1],['pipila-lado-izquierdo',PI/2,1],['pipila-lado-izquierdo',-PI/2,-1]]){const t=texArte(k);if(!t)continue;
+          const m=new THREE.Mesh(new THREE.PlaneGeometry(H*ap(k),H),luz(new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5,side:THREE.DoubleSide})));m.position.y=1.5+H/2;m.scale.x=esp;m.userData.c=ry;pp.add(m);VP.push(m);}
+        {const v=new THREE.Vector3();baseP.onBeforeRender=(r,sc,cam)=>{pp.updateMatrixWorld();v.copy(cam.position);pp.worldToLocal(v);const a=Math.atan2(v.x,v.z);
+          const W=VP.map(m=>{let d=Math.abs(a-m.userData.c)%(2*PI);if(d>PI)d=2*PI-d;return 1-Math.min(1,Math.max(0,(d-PI/6)/(PI/6)));});let i1=0;W.forEach((w,i)=>{if(w>W[i1])i1=i;});
+          VP.forEach((m,i)=>{m.rotation.y=a;m.visible=i===i1;});};}
         {const t=texArte('pipila-arriba');if(t){const w=H*ap('pipila-estatua')*1.05,m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/ap('pipila-arriba')),luz(new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5})));m.rotation.x=-PI/2;m.position.y=1.5+H*.8;pp.add(m);
-          const v=new THREE.Vector3();m.visible=false;pp.children[pp.children.length-2].onBeforeRender=(r,sc,cam)=>{m.getWorldPosition(v);const dy=cam.position.y-v.y,dh=Math.hypot(cam.position.x-v.x,cam.position.z-v.z);m.visible=dy>dh*1.4;};}}}
+          const v=new THREE.Vector3();m.visible=false;const f0=baseP.onBeforeRender;baseP.onBeforeRender=(r,sc,cam,...x)=>{f0(r,sc,cam,...x);m.getWorldPosition(v);const dy=cam.position.y-v.y,dh=Math.hypot(cam.position.x-v.x,cam.position.z-v.z);m.visible=dy>dh*1.4;};}}}
       else if(texArte('pipila-estatua')&&texArte('pipila-lado')){pp.children.forEach(c=>c.visible=false);const H=30,ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||.45;bx(pp,30,1.5,30,'#8f8676',0,.75);[fachadaArte(pp,'pipila-estatua',H*ap('pipila-estatua'),H,0,1.5+H/2,0,0),fachadaArte(pp,'pipila-lado',H*ap('pipila-lado'),H,0,1.5+H/2,0,PI/2)].forEach(m=>{if(m){/* la luz ya viene en la foto: se ilumina siempre para que la cantera rosa no se vea oscura a contraluz */m.material.emissive=new THREE.Color('#ffffff');m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.62;}});}
       else fachadaArte(pp,'pipila-estatua',14,28,0,30,-3.2,0,R);
       /* Mirador del Pípila: explanada empedrada alrededor del monumento y balcón con balaustrada de cantera hacia la ciudad (lado +z local = norte) */
