@@ -3209,20 +3209,24 @@ function aviso(t){$('#aviso').textContent=t;}
 function claveTut(P){try{return String(P.t()).replace(/<[^>]*>/g,'').replace(/[0-9]/g,'').slice(0,26);}catch(e){return '';}}
 function guardaTut(){try{let j=tut.i;while(j>0&&tutPasos[j]&&tutPasos[j].dep)j--;localStorage.setItem('cielos-tut-'+AV_ID,JSON.stringify({av:AV_ID,i:tut.i,k:tutPasos[j]?claveTut(tutPasos[j]):''}));}catch(e){}}
 function irAterrizajeTut(){if(!tut.activo)iniciaTutorial(true);const j=tutPasos.findIndex(P=>claveTut(P).startsWith('ATERRIZAJE DE VERDAD'));if(j<0)return;tut.i=j;if(!tut.ult&&estado)tut.ult={x:estado.pos[0],z:estado.pos[2],r:actitud().rumbo};guardaTut();reanudaTut();}
-function iniciaTutorial(cero){tut.activo=true;tut.i=0;tut.t=0;tut.acc=0;tut.ult=null;tutPasos=pasosTut();
+function iniciaTutorial(cero){tut.activo=true;tut.hecho=0;tut.i=0;tut.t=0;tut.acc=0;tut.ult=null;tutPasos=pasosTut();
   /* si ya ibas a medias con este avión, sigues donde te quedaste */
   if(!cero)try{const g=JSON.parse(localStorage.getItem('cielos-tut-'+AV_ID)||localStorage.getItem('cielos-tut')||'null');let gi=g&&g.av===AV_ID?g.i:-1;if(gi>=0&&g.k&&(claveTut(tutPasos[gi]||{t:()=>''})!==g.k)){const j=tutPasos.findIndex(P=>!P.dep&&claveTut(P)===g.k);if(j>=0)gi=j;}if(g&&gi>0&&gi<tutPasos.length-1){tut.i=gi;while(tut.i>0&&tutPasos[tut.i].dep)tut.i--;consejo(`Retomas el tutorial en el paso ${tut.i+1} de ${tutPasos.length}. Para empezar de cero: Pausa → Reiniciar tutorial.`,8);}}catch(e){}}
 /* al reintentar tras un choque: el tutorial sigue en el mismo paso (o en el que lo prepara), con altura de sobra */
-function reanudaTut(){if(!tut.activo||!tutPasos.length)return;/* tutorial ya terminado: no se recuerda ningún paso */if(tutPasos[tut.i]&&tutPasos[tut.i].fin){tut.activo=false;try{localStorage.removeItem('cielos-tut-'+AV_ID);}catch(e){}return;}while(tut.i>0&&tutPasos[tut.i]&&tutPasos[tut.i].dep)tut.i--;const P=tutPasos[tut.i];if(P)P._ini=false;tut.acc=0;tut.t=0;
+function reanudaTut(){if(!tut.activo||!tutPasos.length)return;if(tut.hecho>0){tut.hecho=0;tut.i++;guardaTut();}/* tutorial ya terminado: no se recuerda ningún paso */if(tutPasos[tut.i]&&tutPasos[tut.i].fin){tut.activo=false;try{localStorage.removeItem('cielos-tut-'+AV_ID);}catch(e){}return;}while(tut.i>0&&tutPasos[tut.i]&&tutPasos[tut.i].dep)tut.i--;const P=tutPasos[tut.i];if(P)P._ini=false;tut.acc=0;tut.t=0;
   /* cerca de donde estabas (no en el inicio del escenario), con el mismo rumbo y 900 m sobre el suelo */
   if(tut.ult){const a=ESC_ACT.area,m=2000,x=Math.min(a.x0+a.size-m,Math.max(a.x0+m,tut.ult.x)),z=Math.min(a.z0+a.size-m,Math.max(a.z0+m,tut.ult.z)),av=F.AVIONES[AV_ID];
     estado=F.crearEstado(AV_ID,{pos:[x,superficie(x,z)+900,z],rumboRad:tut.ult.r*D2R,velocidad:(av.vCruceroKmh||300)/3.6*.9,potencia:.75});}
   estado.pos[1]=Math.max(estado.pos[1],superficie(estado.pos[0],estado.pos[2])+900);consejo(`Sigues en el paso ${tut.i+1} de ${tutPasos.length} del tutorial.`,6);}
 function pasoTut(dt){if(!tut.activo||!estado||chocado)return false;tut.dt=dt;tut.t+=dt;/* última posición en vuelo: al estrellarte, el tutorial te regresa cerca de aquí */tut.ult={x:estado.pos[0],z:estado.pos[2],r:actitud().rumbo};const P=tutPasos[tut.i];if(!P){tut.activo=false;return false;}
   if(!P._ini){P._ini=true;tut.acc=0;tut.t=0;if(P.ini)P.ini();}
-  if(P.ok()){if(P.fin){tut.activo=false;try{localStorage.removeItem('cielos-tut-'+AV_ID);}catch(e){}}else{tut.i++;sonar('arranca');guardaTut();}}
+  /* (8-dic, Jorge) al cumplir un paso sale un letrero verde "Completado" y el siguiente paso empieza 1.6 s después */
+  if(tut.hecho>0){tut.hecho-=dt;if(tut.hecho<=0){tut.i++;guardaTut();}}
+  else if(P.ok()){tutOk(P.fin?'¡Tutorial completado!':`Paso ${tut.i+1} completado`);if(P.fin){tut.activo=false;try{localStorage.removeItem('cielos-tut-'+AV_ID);}catch(e){}}else{tut.hecho=1.6;sonar('arranca');}}
   $('#obj').innerHTML=`<b>Tutorial · paso ${Math.min(tut.i+1,tutPasos.length)} de ${tutPasos.length}</b><br>${(tutPasos[tut.i]||P).t()}`;return true;}
-function saltaPaso(){if(!tut.activo)return;const P=tutPasos[tut.i];if(P&&P.ini&&!P._ini)P.ini();tut.i++;if(tut.i>=tutPasos.length)tut.activo=false;else guardaTut();}
+const tutOkDiv=document.createElement('div');tutOkDiv.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;font:700 30px/1.2 "IBM Plex Sans",sans-serif;color:#fff;background:rgba(22,140,60,.92);border:2px solid #7dffa6;border-radius:8px;padding:10px 26px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;display:none';document.body.appendChild(tutOkDiv);let tutOkT=null;
+function tutOk(txt){tutOkDiv.textContent='✓ '+txt;tutOkDiv.style.display='block';clearTimeout(tutOkT);tutOkT=setTimeout(()=>tutOkDiv.style.display='none',1800);}
+function saltaPaso(){if(!tut.activo)return;if(tut.hecho>0){tut.hecho=0;tut.i++;guardaTut();return;}const P=tutPasos[tut.i];if(P&&P.ini&&!P._ini)P.ini();tut.i++;if(tut.i>=tutPasos.length)tut.activo=false;else guardaTut();}
 
 /* ============ ARRANQUE ============ */
 window.__sim={ev:s=>eval(s),get gl(){return renderer},get scn(){return scene},tp(x,y,z,r){const I=ESC_ACT.inicio,o={...I};Object.assign(I,{x,y,z,rumbo:r});nuevoEstado();Object.assign(I,o);},get tel(){return tel},get sis(){return sis},get esc(){return ESC_ACT},get ctl(){return ctl},get mirar(){return mirar},get modoMirar(){return modoMirar},get cam(){return camModo},get obst(){return OBST},obstAlto:(x,z)=>obstAlto(x,z),hs:(x,z)=>Hs(x,z)};
