@@ -927,8 +927,8 @@ function piloto(parent,x,y,z,w0){
 function carlingaStuka(g){
   const cab=new THREE.Group();cab.name='Carlinga exterior';cab.userData.soloFuera=true;g.add(cab);
   // Estaciones longitudinales con ancho, altura de la solera y techo.
-  const filas=[[-2.51,.34,.66,.82],[-1.82,.49,.57,1.42],[-1.54,.50,.56,1.46],
-    [-.33,.5,.55,1.44],[.62,.47,.5,1.38],[.88,.45,.49,1.32],[1.59,.29,.48,.68]];
+  const filas=[[-2.21,.30,.68,.82],[-1.68,.43,.61,1.27],[-1.45,.44,.60,1.32],
+    [-.33,.44,.57,1.30],[.53,.42,.54,1.25],[.73,.39,.52,1.19],[1.26,.27,.51,.68]];
   const cristal=new THREE.MeshPhongMaterial({color:0x11354e,specular:0x99cce4,shininess:95,
     emissive:0x020912,transparent:true,opacity:.62,depthWrite:false,side:THREE.FrontSide});
   const junta=MP('#30373f',.52,.16),borde=MP('#a6adb1',.42,.32);
@@ -1071,7 +1071,7 @@ const MODELOS={
     for(const s of[-1,1]){cruz(g,.45,s*5.4,-.2,-.8,-PI/2);cruz(g,.4,s*.68,0,2.6,0,s*PI/2);for(let i=0;i<3;i++)tubo(g,[s*(3.5+i*.6),-1.05+i*.05,-1.15],[s*(3.9+i*.6),-1.02+i*.05,-1.15],.03,MP('#555',.5,.5));}
     ala(g,{semi:2.5,cr:1.35,ct:.85,punta:.7,t:.08,y0:.35,z0:4.2,col:[top,bot]},MP('#ffffff',.65,0,{vertexColors:true}));aleta(g,{semi:1.7,cr:1.5,ct:.9,punta:.6,t:.08,z0:4.1,yb:.45,flecha:12},MP(top,.65));
     const t=new THREE.Group();t.name='fijo';g.add(t);for(const s of[-1,1]){const pn=malla(t,new THREE.SphereGeometry(.42,16,12),MP(top,.6),s*2.25,-1.75,-1.2);pn.scale.set(.6,2.6,1.7);rueda(t,.42,.18,s*2.25,-2.55,-1.2);}
-    piloto(g,0,.91,-1.2);piloto(g,0,.87,.3);heliceImg(helice(g,3,1.7,'#2a2a2a',-5.75,0,'#d1b21a'),1.7,'helice-stuka-frente',[.503,.662,1.1011],'helice-stuka-cabina',[.5,.65,1.087]);return g;},
+    piloto(g,0,.91,-1.2,.50);piloto(g,0,.87,.3,.48);heliceImg(helice(g,3,1.7,'#2a2a2a',-5.75,0,'#d1b21a'),1.7,'helice-stuka-frente',[.503,.662,1.1011],'helice-stuka-cabina',[.5,.65,1.087]);return g;},
   zero(){const g=new THREE.Group(),A='#bdb8a0',Cm=MP('#ffffff',.5,.1,{vertexColors:true});
     malla(g,bicolor(fuselaje([[-3.95,.66],[-3.6,.7],[-3,.72],[-1.5,.68],[0,.62],[1.5,.5],[3,.32],[4.4,.12],[4.65,.04]],1,1.05),A,'#a8a48f'),Cm);
     malla(g,new THREE.CylinderGeometry(.72,.68,1.1,30,1,true),MP('#151515',.45,.4),0,0,-3.45).rotation.x=PI/2;
