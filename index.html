@@ -3683,6 +3683,50 @@ const curva=v=>v*Math.abs(v);let finoS={x:0,y:0},mirV={x:0,y:0};
 const EXPO_ALA={f5:.65};
 // Back + Y: congelar el cuadro antes de avanzar el reloj o leer controles.
 let guardandoFoto=false,comboFoto=false,backPendiente=false;
+// El tablero 3D ya viene en WebGL. Copiar los indicadores HTML visibles
+// en sus posiciones de pantalla, incluso si cambia la escala de renderizado.
+function cuadroConInstrumentos(){
+  const gl=renderer.domElement,marco=gl.getBoundingClientRect();
+  const foto=document.createElement('canvas');
+  foto.width=gl.width;foto.height=gl.height;
+  const c=foto.getContext('2d'),r=document.createRange();
+  c.drawImage(gl,0,0);
+  c.scale(foto.width/marco.width,foto.height/marco.height);
+  c.translate(-marco.left,-marco.top);
+  function pintar(el){
+    if(el.id==='btnPausa'||!el.getClientRects().length)return;
+    const css=getComputedStyle(el),b=el.getBoundingClientRect();
+    if(css.visibility==='hidden'||+css.opacity===0)return;
+    c.save();
+    c.globalAlpha*=+css.opacity;
+    c.beginPath();
+    c.roundRect(b.x,b.y,b.width,b.height,parseFloat(css.borderTopLeftRadius)||0);
+    c.fillStyle=css.backgroundColor;c.fill();
+    if(el instanceof HTMLCanvasElement){
+      c.save();c.clip();
+      c.drawImage(el,b.x+el.clientLeft,b.y+el.clientTop,el.clientWidth,el.clientHeight);
+      c.restore();
+    }
+    if(parseFloat(css.borderTopWidth)){
+      c.lineWidth=parseFloat(css.borderTopWidth);c.strokeStyle=css.borderTopColor;c.stroke();
+    }
+    for(const nodo of el.childNodes){
+      if(nodo.nodeType===1){pintar(nodo);continue;}
+      if(nodo.nodeType!==3||!nodo.data.trim())continue;
+      c.save();c.font=css.fontStyle+' '+css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+      c.textBaseline='middle';c.fillStyle=css.color;c.shadowColor='black';c.shadowBlur=3;c.shadowOffsetY=1;
+      for(const palabra of nodo.data.matchAll(/\S+/gu)){
+        r.setStart(nodo,palabra.index);r.setEnd(nodo,palabra.index+palabra[0].length);
+        const caja=r.getBoundingClientRect();
+        if(caja.width)c.fillText(palabra[0],caja.x,caja.y+caja.height/2,caja.width);
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  for(const el of $('#hud').children)pintar(el);
+  return foto;
+}
 function fotoVuelo(){
   guardandoFoto=true;
   function terminar(blob){
@@ -3698,7 +3742,7 @@ function fotoVuelo(){
   }
   try{
     renderer.render(scene,camera);
-    renderer.domElement.toBlob(terminar,'image/png');
+    cuadroConInstrumentos().toBlob(terminar,'image/png');
   }catch{terminar(null);}
 }
 function controlFoto(p){
