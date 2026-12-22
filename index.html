@@ -836,7 +836,7 @@ function alaGeo(o){const n=Math.max(32,o.est||0),m=41,t=o.t||.12,cb=o.camber??.0
       pos.push(lado*((o.x0||0)+y),h+(yc+up*yt)*c,zle+xc*c);}}
   for(let i=0;i<n-1;i++)for(let k=0;k<m-1;k++){const a=i*m+k,b=a+m;lado>0?idx.push(a,b,a+1,b,b+1,a+1):idx.push(a,a+1,b,b,a+1,b+1);}
   const end=(n-1)*m;
-  for(let k=1;k<m-2;k++)lado>0?idx.push(end,end+k,end+k+1):idx.push(end,end+k+1,end+k);
+  for(let k=1;k<m-2;k++)lado>0?idx.push(end,end+k+1,end+k):idx.push(end,end+k,end+k+1);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.userData.ala={n,m,semi:o.semi};return g;}
 function ala(p,o,mat,dos=true){const r=[];for(const l of dos?[1,-1]:[1]){const g=alaGeo(Object.assign({},o,{lado:l}));if(o.col)bicolor(g,o.col[0],o.col[1]);else if(mat.vertexColors)bicolor(g,"#ffffff","#ededed");const m=new THREE.Mesh(g,mat);p.add(m);r.push(m);}return r;}
 function aleta(p,o,mat){const g=new THREE.Group();ala(g,o,mat,false);g.rotation.z=PI/2;g.position.set(0,o.yb||0,0);p.add(g);return g;}
@@ -1051,6 +1051,74 @@ function acabado(g,id){
   }
 }
 
+// Pintura continua del F-5 en coordenadas del aviÃ³n. Escala de 128 px por metro.
+const pinturasF5={};
+function acabadoFAM(g){
+  function pintura(tipo){
+    if(pinturasF5[tipo])return pinturasF5[tipo];
+    const lienzo=document.createElement('canvas');lienzo.width=2048;lienzo.height=1024;
+    const c=lienzo.getContext('2d'),verde='#53653c',pino='#303b31',arena='#ac8667';
+    c.fillStyle=pino;c.fillRect(0,0,2048,1024);
+    const mancha=(color,d)=>{c.fillStyle=color;c.fill(new Path2D(d));};
+    mancha(verde,'M0 0H560Q490 87 600 180T590 382Q400 505 560 620T335 1024H0Z');
+    mancha(pino,'M0 0H345Q330 68 247 100T153 241L0 350Z');
+    mancha(pino,'M228 280Q263 155 333 138T477 248L610 331Q476 320 417 426T186 471Z');
+    mancha(arena,'M191 510Q229 443 358 395C456 372 361 310 481 317Q648 327 546 389T463 526Z');
+    mancha(verde,'M478 242Q586 352 742 327T946 235L1128 325Q850 325 800 414T620 487Q695 380 478 242Z');
+    mancha(arena,'M750 538Q759 444 824 405C899 366 832 296 975 318Q1021 357 1046 425T1111 536Z');
+    mancha(arena,'M1040 231Q1100 342 1165 387T1338 390Q1450 358 1524 472T1633 523L1670 330Z');
+    mancha(arena,'M201 297Q261 186 223 144T189 173L174 282Z');
+    mancha(verde,'M0 583Q306 480 521 595T923 566T1306 566L1483 730Q1110 893 686 771T0 829Z');
+    mancha(arena,'M589 960Q719 753 976 771T1280 636Q1206 886 1292 1024H568Z');
+    if(tipo!=='ala'){
+      c.fillStyle='#343b3e';c.fillRect(1580,0,468,1024);
+      c.fillStyle='#20272a';c.fillRect(1840,0,208,1024);
+      c.fillStyle='#989892';c.fillRect(0,313,193,230);
+      c.fillStyle='#242a2b';c.fillRect(0,0,530,53);
+      if(tipo==='cola')for(const [i,k] of ['#a62324','#f6f3df','#006043'].entries()){c.fillStyle=k;c.fillRect(122+25*i,198,26,151);}
+      c.save();c.translate(285,133);c.strokeStyle='#eee1bd';c.lineWidth=3;
+      for(const s of [-1,1]){c.beginPath();c.moveTo(-23*s,-26);c.lineTo(23*s,26);c.stroke();}
+      c.fillStyle='#20342c';c.beginPath();c.ellipse(0,0,16,22,0,0,7);c.fill();c.stroke();
+      c.fillStyle='#e7b650';c.beginPath();c.arc(0,-2,9,0,7);c.fill();
+      for(let j=-3;j<=3;j++){c.fillStyle=j%2?'#a2312b':'#f1e9cd';c.fillRect(j*5-2,21-Math.abs(j),4,8);}
+      c.restore();c.fillStyle='#222927';c.font='bold 23px Arial';c.textAlign='center';c.save();c.translate(292,193);c.fillStyle='#768458';c.fillRect(-34,-20,68,24);c.fillStyle='#151f23';c.fillText('4510',0,0);c.restore();
+      c.fillStyle='#d8ad36';c.fillRect(1425,396,26,7);c.fillRect(1456,388,12,17);
+      mancha('#d8ad36','M1411 400L1426 394V406Z');
+      for(const [x,y,r] of [[456,428,29],[1340,354,10]]){
+        for(const [f,col] of [[1,'#ab2127'],[.74,'#fffdf2'],[.38,'#075538']]){
+          c.fillStyle=col;c.beginPath();c.moveTo(x-r*f,y-r*.64*f);c.lineTo(x+r*f,y-r*.64*f);c.lineTo(x,y+r*1.15*f);c.fill();
+        }
+      }
+    }
+    const t=new THREE.CanvasTexture(lienzo);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+    const m=new THREE.MeshStandardMaterial({map:t,roughness:.49,metalness:.13,side:THREE.DoubleSide});
+    if(tipo==='cola'){
+      m.onBeforeCompile=sh=>{
+        sh.vertexShader='varying float vLado;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLado=-normal.y;');
+        sh.fragmentShader='varying float vLado;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+          vec2 p=vUv;
+          if(vLado<0. && p.x>258./2048. && p.x<326./2048. && p.y>1.-197./1024. && p.y<1.-173./1024.)p.x=584./2048.-p.x;
+          diffuseColor*=mapTexelToLinear(texture2D(map,p));
+        `);
+      };
+    }
+    return pinturasF5[tipo]=m;
+  }
+  g.updateMatrixWorld(true);
+  g.traverse(o=>{
+    if(!o.isMesh||!o.userData.fam)return;
+    const tipo=o.userData.fam,p=o.geometry.attributes.position,v=new THREE.Vector3(),uv=new Float32Array(p.count*2);
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);
+      let px=(8-v.z)*128,py=(3.2-v.y)*128;
+      if(tipo==='ala'){px+=Math.abs(v.x)*45;py+=Math.abs(v.x)*119;}
+
+      uv[2*i]=px/2048;uv[2*i+1]=1-py/1024;
+    }
+    o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=pintura(tipo);
+  });
+}
+
 const MODELOS={
   triplano(){const g=new THREE.Group(),R=MP('#9e1b1b',.78),W=MP('#5d3a1f',.7),Mt=MP('#2b2b2b',.5,.6);
     malla(g,bicolor(fuselaje([[-2.25,.5],[-2.15,.56],[-1.8,.57],[-1.2,.52],[0,.47],[1.2,.36],[2.4,.2],[3.35,.06]],.92,1),'#9e1b1b','#8b1a18'),MP('#ffffff',.78,0,{vertexColors:true}));
@@ -1081,23 +1149,38 @@ const MODELOS={
     ala(g,{semi:2.25,cr:1.25,ct:.7,punta:.6,t:.08,y0:.05,z0:3.6},Cm);aleta(g,{semi:1.5,cr:1.3,ct:.6,punta:.5,t:.08,z0:3.6,yb:.25,flecha:20},MP(A,.5,.1));
     const t=new THREE.Group();t.name='tren';g.add(t);for(const s of[-1,1]){tubo(t,[s*1.75,-.6,-1.1],[s*1.75,-1.65,-1.2],.06,MP('#6f6f6f',.4,.7));rueda(t,.32,.15,s*1.75,-1.75,-1.2);}
     piloto(g,0,.58,-.4);helice(g,3,1.45,'#8a6a3a',-4.05,0,'#9a9a9a');return g;},
-  f5(){const g=new THREE.Group(),G1='#7d878e',G2='#9aa3a8',Cm=MP('#ffffff',.55,.25,{vertexColors:true});
-    malla(g,bicolor(fuselaje([[-7.3,.02],[-6.6,.24],[-5.6,.46],[-4,.66],[-2,.78],[0,.84],[2.5,.82],[4.5,.74],[6.4,.62],[7.15,.6]],1.15,.95),G1,G2),Cm);
+  f5(){const g=new THREE.Group(),G1='#53653c',G2='#9aa3a8',Cm=MP('#ffffff',.55,.25,{vertexColors:true});
+    const fus=malla(g,bicolor(fuselaje([[-7.3,.015],[-6.6,.15],[-5.6,.32],[-4,.57],[-2,.78],[0,.84],[2.5,.82],[4.5,.74],[6.4,.62],[7.15,.6]],1.15,.95),G1,G2),Cm);fus.userData.fam="cuerpo";
     const can=malla(g,new THREE.SphereGeometry(.5,22,14,0,PI*2,0,PI/2),VIDRIO(),0,.62,-3.2);can.scale.set(.95,1.1,2.8);
-    for(const s of[-1,1]){const it=malla(g,new THREE.CylinderGeometry(.42,.38,2.4,18,1,true),MP(G1,.55,.25,{side:THREE.DoubleSide}),s*.92,-.05,-1.4);it.rotation.x=PI/2;it.scale.set(.75,1,1);
+    for(const s of[-1,1]){const it=malla(g,new THREE.CylinderGeometry(.42,.38,2.4,32,1,true),MP(G1,.55,.25,{side:THREE.DoubleSide}),s*.92,-.05,-1.4);it.userData.fam="cuerpo";it.rotation.x=PI/2;it.scale.set(.75,1,1);
       malla(g,new THREE.CylinderGeometry(.36,.4,.5,20,1,true),MP('#3a3836',.35,.85,{side:THREE.DoubleSide}),s*.36,-.02,7.35).rotation.x=PI/2;
       tubo(g,[s*4.07,-.39,.25],[s*4.07,-.39,1.93],.07,MP('#d8d8d8',.4,.3));tubo(g,[s*4.07,-.39,-.96],[s*4.07,-.39,.25],.07,MP('#c9c9c9',.4,.3));
-      insignia(g,['#006847','#ffffff','#ce1126'],.45,s*2.6,-.14+.05,.9,-PI/2);}
+      }
     ala(g,{semi:4.07,cr:4.3,ct:.95,t:.048,camber:.0,y0:-.32,z0:-1.4,flecha:30,est:10,diedro:y=>-y*Math.tan(1*D2R),col:[G1,G2]},Cm);
     ala(g,{semi:1.0,cr:2.0,ct:.3,t:.03,y0:-.3,z0:-3.2,flecha:60},Cm);
-    ala(g,{semi:2.25,cr:2.1,ct:.6,t:.04,y0:-.05,z0:4.6,flecha:30,col:[G1,G2]},Cm);aleta(g,{semi:2.4,cr:3.0,ct:1.1,t:.045,z0:3.8,yb:.55,flecha:38},MP(G1,.55,.25));
-    for(const [i,c] of ['#006847','#ffffff','#ce1126'].entries()){const m=new THREE.Mesh(new THREE.PlaneGeometry(.32,.75),MP(c,.6,0,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(0,2.25,5.9+i*.32);m.rotation.y=PI/2;g.add(m);}
+    ala(g,{semi:2.25,cr:2.1,ct:.6,t:.04,y0:-.05,z0:4.6,flecha:30,col:[G1,G2]},Cm);aleta(g,{semi:2.4,cr:3.23,ct:.79,t:.048,z0:3.73,yb:.55,flecha:34},MP(G1,.55,.25));
+
+    for(const obj of g.children){
+      if(obj.geometry?.userData.ala)obj.userData.fam='ala';
+      if(obj.isGroup)obj.children.forEach(o=>{if(o.geometry?.userData.ala)o.userData.fam='cola';});
+    }
+    const lomo=malla(g,fuselaje([[-4.62,.05],[-4.12,.24],[-3.31,.29],[-2,.41],[-1,.43],[2,.31],[4.5,.14],[5.3,.01]],1,.74),Cm,0,.517,0);
+    lomo.userData.fam='cuerpo';
+    acabadoFAM(g);
+    tubo(g,[0,0,-7.27],[0,0,-7.69],.011,MP('#868989',.45,.5));
+    const tanque=MP('#181d20',.4,.27);
+    malla(g,fuselaje([[-2.73,.012],[-2.52,.18],[-2.05,.32],[-1.35,.37],[.74,.37],[1.72,.3],[2.36,.17],[2.82,.014]],1,.94),tanque,0,-1.21,1.03);
+    malla(g,new THREE.BoxGeometry(.21,.39,1.65),tanque,0,-.81,1.03);
+    for(const s of [-1,1]){
+      const carena=malla(g,new THREE.CylinderGeometry(.375,.41,1.06,32,1,true),MP('#9b9d98',.43,.55,{side:THREE.DoubleSide}),s*.36,-.02,6.79);
+      carena.rotation.x=PI/2;
+    }
     /* (6-dic, Jorge) toberas negras y sólidas (antes se veía a través de ellas); con postcombustión se encienden en naranja */
     {const pl=new THREE.Mesh(new THREE.CircleGeometry(.6,24),MP('#1c1c1c',.6,.4,{side:THREE.DoubleSide}));pl.position.z=7.14;g.add(pl);const tn=new THREE.Group();tn.name='toberaNegra';g.add(tn);const tf=new THREE.Group();tf.name='toberaFuego';tf.visible=false;g.add(tf);
       for(const s of[-.36,.36]){const n=new THREE.Mesh(new THREE.CircleGeometry(.37,20),new THREE.MeshBasicMaterial({color:'#080808',side:THREE.DoubleSide}));n.position.set(s,-.02,7.4);tn.add(n);const f=new THREE.Mesh(new THREE.CircleGeometry(.37,20),new THREE.MeshBasicMaterial({color:'#ff9a4a',side:THREE.DoubleSide}));f.position.set(s,-.02,7.4);tf.add(f);}}
     const ab=new THREE.Group();ab.name='llama';ab.visible=false;g.add(ab);for(const s of[-.36,.36]){const m=new THREE.Mesh(new THREE.ConeGeometry(.3,3,16,1,true),new THREE.MeshBasicMaterial({color:'#ffb066',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=PI/2;m.position.set(s,-.02,8.9);ab.add(m);}
     const t=new THREE.Group();t.name='tren';g.add(t);tubo(t,[0,-.6,-4.6],[0,-1.55,-4.5],.07,MP('#bbb',.4,.6));rueda(t,.26,.14,0,-1.62,-4.5);for(const s of[-1,1]){tubo(t,[s*1.25,-.5,.9],[s*1.3,-1.5,1.0],.08,MP('#bbb',.4,.6));rueda(t,.32,.18,s*1.3,-1.58,1.0);}
-    g.userData.fusAtras=[...g.children];piloto(g,0,.6,-3.0);return g;},
+    g.userData.fusAtras=[...g.children];piloto(g,0,.805,-3.0,.46);return g;},
   avioneta(){const g=new THREE.Group(),Cm=MP('#ffffff',.35,.05,{vertexColors:true});
     const fg=fuselaje([[-2.95,.35],[-2.7,.5],[-2.2,.56],[-1.2,.62],[0,.62],[1,.56],[2.5,.36],[4.2,.16],[5.0,.06]],1,1.05);
     fg.userData.franja222=true;
@@ -1111,15 +1194,39 @@ const MODELOS={
     for(const lado of [-1,1])calco(g,tapa,.17,.17,lado*1.67,1.125,-.79,-PI/2,0);
 
     /* ventanas y parabrisas: vidrio transparente (si fueran opacos la piel los cubre y desde la cabina no se ve nada) */
-    const vid=MP('#1d2a33',.05,.3,{side:THREE.DoubleSide,transparent:true,opacity:.12,depthWrite:false});
+    const vid=MP('#1d2a33',.05,.3,{side:THREE.DoubleSide,transparent:true,opacity:.31,depthWrite:false});
     /* (6-dic, Jorge: "mi foto no sale en el cessna") la caja de la cabina era opaca y tapaba al piloto: costados y frente de vidrio, techo, piso y respaldo pintados */
-    const mC=MP('#f4f5f6',.35,.05),cab=malla(g,new THREE.BoxGeometry(1.12,.72,2.0),[vid,vid,mC,mC,mC,vid],0,.55,-.55);
+    const mC=MP('#f4f5f6',.35,.05);
+    const contorno=(pts,mat)=>{
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));
+      geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+      return malla(g,geo,mat);
+    };
+    const marco=MP('#f0f1ed',.42,.06,{side:THREE.DoubleSide});
+    const oscuro=MP('#112235',.17,.22,{side:THREE.DoubleSide,transparent:true,opacity:.54,depthWrite:false});
+    contorno([[-.56,.91,-1.54],[.56,.91,-1.54],[.48,.39,-1.86],[-.48,.39,-1.86]],oscuro);
+    for(const l of [-1,1]){
+      const a=[l*.48,.39,-1.86],b=[l*.56,.91,-1.54],d=[l*.56,.91,.4],e=[l*.45,.42,.92];
+      contorno([a,b,d,e],vid);
+      contorno([a,e,[l*.49,.21,.82],[l*.49,.26,-1.74]],marco);
+      tubo(g,[l*.55,.89,-1.22],[l*.55,.395,-1.22],.035,mC);
+    }
+    contorno([[-.56,.91,.4],[.56,.91,.4],[.45,.42,.92],[-.45,.42,.92]],oscuro);
+    malla(g,new THREE.BoxGeometry(1.15,.055,1.98),mC,0,.92,-.56);
     ala(g,{semi:5.5,cr:1.63,ct:1.13,t:.15,camber:.03,y0:.92,z0:-1.4,diedro:y=>y*Math.tan(1.7*D2R),col:['#f4f5f6','#e3e6ea']},Cm);
     for(const s of[-1,1]){tubo(g,[s*.6,-.25,-.7],[s*2.4,.9,-.75],.04,MP('#e6e6e6',.4,.2));insignia(g,['#1f4f8f'],.0001,0,0,0,0);}
-    ala(g,{semi:1.7,cr:1.25,ct:.85,t:.08,y0:.15,z0:3.9},Cm);aleta(g,{semi:1.5,cr:1.6,ct:.8,t:.08,z0:3.6,yb:.3,flecha:35},MP('#f4f5f6',.35,.05));
+    ala(g,{semi:1.7,cr:1.25,ct:.85,t:.08,y0:.15,z0:3.9},Cm);const cola222=aleta(g,{semi:1.75,cr:1.76,ct:.69,t:.08,z0:3.37,yb:.095,flecha:34},MP('#f4f5f6',.35,.05));
+    cola222.children[0].geometry.userData.franja222='cola';
     const t=new THREE.Group();t.name='fijo';g.add(t);tubo(t,[0,-.4,-2.4],[0,-1.05,-2.45],.05,MP('#bbb',.4,.6));rueda(t,.2,.12,0,-1.1,-2.45);
+    malla(t,new THREE.SphereGeometry(.18,24,14),mC,0,-1.056,-2.47).scale.set(.7,1,2.1);
+    for(const lado of [-1,1]){
+      tubo(g,[lado*.51,.51,-1.92],[lado*.55,.91,-1.54],.034,mC);
+      tubo(g,[lado*.56,.92,.4],[lado*.45,.42,.92],.048,mC);
+      tubo(g,[lado*.41,.99,-.18],[lado*.41,1.46,.01],.013,mC);
+    }
     for(const s of[-1,1]){tubo(t,[s*.4,-.5,.1],[s*1.25,-1.0,.15],.05,MP('#e6e6e6',.4,.3));rueda(t,.24,.14,s*1.25,-1.05,.15);const pn=malla(t,new THREE.SphereGeometry(.22,14,10),MP('#f4f5f6',.35,.05),s*1.25,-1.0,.12);pn.scale.set(.6,1,2.2);}
-    piloto(g,0,.66,-.72,.435);helice(g,2,.95,'#2a2a2a',-3.05,0,'#f4f5f6');return g;}
+    piloto(g,0,.66,-.72,.435);helice(g,2,.95,'#2a2a2a',-3.05,0,'#9ca4ac');return g;}
 };
 // Cámaras por avión: cabina = ojo del piloto; nariz = cámara de hélice.
 const CAMS={triplano:{cab:[0,.86,.32],nar:[0,.05,-2.75],dist:13},stuka:{cab:[0,.78,-1.15],nar:[0,-.1,-6.3],dist:20},zero:{cab:[0,.74,-.38],nar:[0,0,-4.5],dist:17},f5:{cab:[0,.76,-2.95],nar:[0,0,-7.6],dist:17},avioneta:{cab:[0,.82,-.5],nar:[0,-.05,-3.5],dist:15}};
@@ -3166,10 +3273,26 @@ function chapa(id,base){
   if(im.complete&&im.naturalWidth)pintar();else im.addEventListener('load',pintar,{once:true});
   return chapas[id]=t;
 }
+let tinta222;
+function rotulo222(){
+  if(tinta222)return tinta222;
+  const lienzo=document.createElement('canvas');lienzo.width=2048;lienzo.height=1024;
+  const c=lienzo.getContext('2d');c.scale(2048/8.5,1024/2.75);c.translate(3,2);
+  const trazo=(color,path)=>{c.fillStyle=color;c.fill(new Path2D(path));};
+  const azul='#123663',negro='#202128',plata='#928879';
+  trazo(negro,'M-2.53 .2 Q-1.56 -.04 -.1 .15 Q-.72 -.25 1.4 -.255 Q-.53 -.17 .04 .22 Q-1.4 .047 -2.53 .2Z');
+  trazo(azul,'M-2.2 .155 Q-1.6 .04 -.49 .085 L-.57 .024 Q-1.66 .01 -2.2 .155Z');
+  trazo(plata,'M-.12 -.02 Q.04 -.21 1.48 -.2 Q.52 -.19 -.12 -.02Z');
+  trazo(azul,'M2.12 -.265 Q3.23 -.51 4.91 -.43 L4.94 -.365 Q3.37 -.49 2.12 -.265Z');
+  trazo(negro,'M4.75 -.74 Q3.87 -1.21 5.17 -1.19 L5.2 -1.11 Q4.15 -1.16 4.75 -.74Z');
+  trazo(azul,'M4.8 -.86 Q4.35 -1.09 5.19 -1.07 L5.19 -1.04 Q4.55 -1.07 4.8 -.86Z');
+  c.fillStyle='#101e32';c.textAlign='center';c.font='italic 800 80px Arial';c.translate(2.1,.085);c.scale(.004,.004);c.fillText('Jorgilio Air',0,0,548);
+  tinta222=new THREE.CanvasTexture(lienzo);tinta222.encoding=THREE.sRGBEncoding;tinta222.anisotropy=8;return tinta222;
+}
 function ponerPiel(m,id){const k={triplano:'piel-tela',stuka:'piel-metal',zero:'piel-metal',f5:'piel-metal',avioneta:'piel-avioneta'}[id],base=texArte(k,1);if(!base)return;
   const detallado=id==='avioneta'||id==='stuka',t=detallado?chapa(id,base):base;
   m.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material.isMeshStandardMaterial||o.material.map||o.material.transparent)return;
-    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius<.3)return;
+    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius<.3||!o.geometry.attributes.uv&&!o.geometry.userData.ala)return;
     if(o.geometry.type==='LatheGeometry'){
       const a=o.geometry.attributes,uv=a.uv;
       for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,a.position.getZ(i)/2.2);
@@ -3177,20 +3300,23 @@ function ponerPiel(m,id){const k={triplano:'piel-tela',stuka:'piel-metal',zero:'
       const p=o.geometry.attributes.position,u=new Float32Array(p.count*2);
       for(let i=0;i<p.count;i++){u[2*i]=p.getX(i)/2.8;u[2*i+1]=p.getZ(i)/2.8;}
       o.geometry.setAttribute('uv',new THREE.BufferAttribute(u,2));
-    }else uvCaja(o.geometry,2.2);const banda=!!o.geometry.userData.franja222;
+    }else uvCaja(o.geometry,2.2);const banda=o.geometry.userData.franja222||false;
     const c=id+k+o.material.uuid+banda;if(!pielMat[c]){const mm=o.material.clone();mm.map=t;mm.bumpMap=t;mm.bumpScale=id==="triplano"?.012:.006;mm.color.multiplyScalar(id==="stuka"?1.26:1.12);if(banda){
-        mm.customProgramCacheKey=()=>'franjas222';
+        if(banda==='cola')mm.defines={...mm.defines,DERIVA222:1};mm.customProgramCacheKey=()=>'franjas222'+banda;
         mm.onBeforeCompile=sh=>{
           sh.vertexShader='varying vec3 localP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n localP=position;');
+          sh.uniforms.rotulo={value:rotulo222()};
           const pintado=`
-            float k=clamp((localP.z-0.6)/4.4,0.,1.);
-            float h=localP.y+.105-.14*k;
-            float ancho=.067-.049*k;
-            float aa=max(.0006,fwidth(h));
-            diffuseColor.rgb*=mix(vec3(1.),vec3(.019,.082,.28),1.-smoothstep(ancho-aa,ancho+aa,abs(h)));
-            diffuseColor.rgb*=mix(vec3(1.),vec3(.085,.345,.64),1.-smoothstep(.011-aa,.011+aa,abs(h-ancho-.03)));
+            vec3 p222=localP;
+            #ifdef DERIVA222
+              p222=vec3(-localP.y,.095+localP.x,localP.z);
+            #endif
+            vec2 uv222=vec2((p222.z+3.)/8.5,(p222.y+.75)/2.75);
+            if(p222.x>0. && p222.z>.9 && p222.z<3.3 && abs(p222.y)<.22)uv222.x=(7.2/8.5)-uv222.x+3./8.5;
+            vec4 tinta=texture2D(rotulo,uv222);
+            diffuseColor.rgb=mix(diffuseColor.rgb,mapTexelToLinear(tinta).rgb,tinta.a);
           `;
-          sh.fragmentShader='varying vec3 localP;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pintado);
+          sh.fragmentShader='uniform sampler2D rotulo;\nvarying vec3 localP;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pintado);
         };
       }
       pielMat[c]=mm;}o.material=pielMat[c];});}
