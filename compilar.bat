@@ -9,7 +9,7 @@ rem ============================================================
 cd /d "%~dp0"
 set "DST=dist\cielos-de-mexico"
 
-for %%F in (index.html three.min.js sky.js fisica.js arte.js arte2.js manual.html) do (
+for %%F in (index.html three.min.js sky.js fisica.js arte.js arte2.js hilux.js manual.html) do (
   if not exist "%%F" (
     echo FALTA %%F : no se puede armar el juego.
     pause
@@ -27,7 +27,7 @@ if exist "%DST%" rmdir /s /q "%DST%"
 mkdir "%DST%\terreno"
 
 echo Copiando archivos del juego ...
-for %%F in (index.html three.min.js sky.js fisica.js arte.js arte2.js manual.html) do copy /y "%%F" "%DST%\" >nul
+for %%F in (index.html three.min.js sky.js fisica.js arte.js arte2.js hilux.js manual.html) do copy /y "%%F" "%DST%\" >nul
 copy /y "terreno\*.js" "%DST%\terreno\" >nul
 
 echo Revisando sintaxis (solo si tienes Node.js) ...
