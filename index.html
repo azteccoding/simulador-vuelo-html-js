@@ -1792,6 +1792,55 @@ function geoMuros(n){const P=[],N=[],U=[],I=[],bandas=[[-1,0,.02,.07,1]];if(n===
 /* dibuja la ciudad con instancias: muros por imagen de fachada y número de pisos, azoteas hundidas tras el pretil, cuartos de azotea y tinacos */
 // Relieve de cantera. Las coordenadas se miden en las vistas frontal (224 x 420)
 // y lateral. La malla permanece fija al cambiar de cámara.
+// Lona entre la escalinata del teatro y el Jardin de la Union.
+function lonaTeatro(t,Hs){
+  const suelo=altDe(t,Hs),z=-44;
+  let grupo,proxima=0,anterior='',pintar;
+  function actualizar(now){
+    if(now<proxima)return;
+    proxima=now+500;
+    let nombre='';
+    try{nombre=(localStorage.getItem('loveMessage')||'').trim();}catch{}
+    if(nombre===anterior)return;
+    anterior=nombre;
+    if(!nombre){if(grupo)grupo.visible=false;return;}
+    if(grupo){pintar(nombre);grupo.visible=true;return;}
+    grupo=new THREE.Group();grupo.name='Lona del teatro';t.add(grupo);
+    const y=Math.max(suelo(-14,z),suelo(14,z),suelo(0,z))+9;
+    const cv=document.createElement('canvas');cv.width=2048;cv.height=384;
+    const c=cv.getContext('2d');
+    const mapa=new THREE.CanvasTexture(cv);mapa.anisotropy=4;
+    if(THREE.SRGBColorSpace)mapa.colorSpace=THREE.SRGBColorSpace;
+    pintar=valor=>{
+      c.fillStyle='#fff4dd';c.fillRect(0,0,2048,384);
+      c.strokeStyle='#962648';c.lineWidth=10;c.strokeRect(14,14,2020,356);
+      c.lineWidth=3;c.strokeRect(31,31,1986,322);
+      c.fillStyle='#821638';c.textAlign='center';c.textBaseline='middle';
+      c.font='bold italic 171px Georgia, "Segoe UI Emoji", serif';
+      c.fillText('Me gustas mucho '+valor+' \u2764\ufe0f',1024,198,1880);
+      mapa.needsUpdate=true;
+    };
+    pintar(nombre);
+    const tela=new THREE.MeshBasicMaterial({map:mapa}),metal=MP('#393532',.6),cuerda=MP('#ae9065',.9);
+    for(const lado of [-1,1]){
+      const geo=new THREE.PlaneGeometry(24,4.5,48,4),a=geo.attributes.position;
+      for(let i=0;i<a.count;i++){
+        const x=a.getX(i),f=1-x*x/144;
+        a.setY(i,a.getY(i)-.55*f);
+        a.setZ(i,lado*(.13*Math.sin(x*1.6)*f+.006*lado));
+      }
+      const cara=malla(grupo,geo,tela,0,y,z);cara.rotation.y=lado<0?PI:0;
+      const x=14*lado;
+      tubo(grupo,[x,suelo(x,z)-.3,z],[x,y+2.85,z],.105,metal);
+      for(const h of [-2.25,2.25])tubo(grupo,[x,y+h+.25,z],[12*lado,y+h,z],.045,cuerda);
+    }
+    grupo.children[0].geometry.addEventListener('dispose',()=>{
+      mapa.dispose();tela.dispose();metal.dispose();cuerda.dispose();
+    });
+  }
+  actualizar(0);
+  return actualizar;
+}
 function pipilaTallado(pp,yS){
   pp.name='Mirador del Pipila';
   const P=[],I=[],uv=[],K=30/420,A=30*.4639/224,D=30*.4209/224;
@@ -2284,7 +2333,8 @@ const ESC={
         bx(t,W-4,18,L-2,'#a99a7e',0,9,0);const ta=texArte('teatro-arriba');
         if(ta){const r=new THREE.Mesh(new THREE.PlaneGeometry(W-4,L-2),new THREE.MeshLambertMaterial({map:ta}));r.rotation.set(-PI/2,0,PI);r.position.set(0,18.05,0);t.add(r);}
         fachadaArte(t,'fachada-teatro',W,Hf,0,Hf/2,-L/2-.1,PI);fachadaArte(t,'lateral-teatro',L,Hl,W/2-1.95,Hl/2,0,-PI/2);fachadaArte(t,'lateral-teatro',L,Hl,-W/2+1.95,Hl/2,0,-PI/2);{const hb=(505-118)/511*Hl;recorteArte(t,'lateral-teatro',W-3.9,hb,0,hb/2+.2,L/2-.95,0,[395/1024,1-505/511,833/1024,1-118/511]);}
-      }else foto(t,'teatro',30,20,0,10,-22.2,PI,'#8f9a7a');});
+      }else foto(t,'teatro',30,20,0,10,-22.2,PI,'#8f9a7a');
+      g.userData.actualizarLona=lonaTeatro(t,Hs);});
     // Jardín de la Unión: frente al Teatro Juárez, con sus laureles de la India podados en techo de sombra, bancas, faroles y el kiosko al centro
     this.union=[this.teatro[0]-6,this.teatro[1]-78];pon(this.union,ju=>{
       const tAr=texArte('kiosko-arriba'),alt=altDe(ju,Hs),G=jardineria(ju,62,alt),y0=.16;
@@ -3817,6 +3867,7 @@ function animaExpl(dt){if(!expl)return;explT+=dt;expl.children.forEach(m=>{m.pos
 /* ============ BUCLE ============ */
 let tPrev=performance.now(),acc=0,tTot=0;const DT=1/120;
 function bucle(now){requestAnimationFrame(bucle);let dt=Math.min(.1,(now-tPrev)/1000);tPrev=now;tTot+=dt;BANDERA_T.value=tTot;
+  if(mundo?.userData.actualizarLona)mundo.userData.actualizarLona(now);
   if(jugando&&!pausado&&estado){entrada(dt);
     if(!chocado){acc+=dt;const ent={alturaSuelo:superficie,esAgua,viento:[0,0,0],turbulencia:ESC_ID==='baja'?.35:ESC_ID==='veracruz'?.25:.3};
       const fm=(F.AVIONES[AV_ID].tipoMotor==='helice')?(sis.mezcla==='pobre'?(estado.pos[1]>1500?1:.93):1-.12*cl((estado.pos[1]-1500)/3000,0,1)):1;
