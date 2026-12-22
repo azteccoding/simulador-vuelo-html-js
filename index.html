@@ -1196,6 +1196,9 @@ const MODELOS={
     const lomo=malla(g,fuselaje([[-4.62,.05],[-4.12,.24],[-3.31,.29],[-2,.41],[-1,.43],[2,.31],[4.5,.14],[5.3,.01]],1,.74),Cm,0,.517,0);
     lomo.userData.fam='cuerpo';
     acabadoFAM(g);
+    // Conservar material y UV exteriores, despejar solo el morro desde el asiento.
+    lomo.userData.soloFuera=can.userData.soloFuera=true;
+    g.userData.morroF5=fus;
     tubo(g,[0,0,-7.27],[0,0,-7.69],.011,MP('#868989',.45,.5));
     const tanque=MP('#181d20',.4,.27);
     malla(g,fuselaje([[-2.73,.012],[-2.52,.18],[-2.05,.32],[-1.35,.37],[.74,.37],[1.72,.3],[2.36,.17],[2.82,.014]],1,.94),tanque,0,-1.21,1.03);
@@ -1793,7 +1796,7 @@ function geoMuros(n){const P=[],N=[],U=[],I=[],bandas=[[-1,0,.02,.07,1]];if(n===
 // Relieve de cantera. Las coordenadas se miden en las vistas frontal (224 x 420)
 // y lateral. La malla permanece fija al cambiar de cámara.
 // Lona entre la escalinata del teatro y el Jardin de la Union.
-function lonaTeatro(t,Hs){
+function lonaTeatro(t,Hs,casas){
   const suelo=altDe(t,Hs),z=-44;
   let grupo,proxima=0,anterior='',pintar;
   function actualizar(now){
@@ -1806,7 +1809,19 @@ function lonaTeatro(t,Hs){
     if(!nombre){if(grupo)grupo.visible=false;return;}
     if(grupo){pintar(nombre);grupo.visible=true;return;}
     grupo=new THREE.Group();grupo.name='Lona del teatro';t.add(grupo);
-    const y=Math.max(suelo(-14,z),suelo(14,z),suelo(0,z))+9;
+    // Elegir las azoteas reales a cada lado de la calle.
+    const anclas=[];
+    for(const lado of [-1,1]){
+      let mejor=Infinity,ancla;
+      for(const h of casas){
+        const x=h[0]-t.position.x,d=h[1]-t.position.z;
+        if(lado*x<28)continue;
+        const coste=Math.hypot(x-lado*50,(d-z)*2);
+        if(coste<mejor){mejor=coste;ancla=[x,h[7]-t.position.y,d];}
+      }
+      anclas.push(ancla);
+    }
+    const y=Math.max(suelo(0,z)+14,...anclas.map(a=>a[1]+1));
     const cv=document.createElement('canvas');cv.width=2048;cv.height=384;
     const c=cv.getContext('2d');
     const mapa=new THREE.CanvasTexture(cv);mapa.anisotropy=4;
@@ -1822,17 +1837,15 @@ function lonaTeatro(t,Hs){
     };
     pintar(nombre);
     const tela=new THREE.MeshBasicMaterial({map:mapa}),metal=MP('#393532',.6),cuerda=MP('#ae9065',.9);
-    for(const lado of [-1,1]){
-      const geo=new THREE.PlaneGeometry(24,4.5,48,4),a=geo.attributes.position;
-      for(let i=0;i<a.count;i++){
-        const x=a.getX(i),f=1-x*x/144;
-        a.setY(i,a.getY(i)-.55*f);
-        a.setZ(i,lado*(.13*Math.sin(x*1.6)*f+.006*lado));
-      }
-      const cara=malla(grupo,geo,tela,0,y,z);cara.rotation.y=lado<0?PI:0;
-      const x=14*lado;
-      tubo(grupo,[x,suelo(x,z)-.3,z],[x,y+2.85,z],.105,metal);
-      for(const h of [-2.25,2.25])tubo(grupo,[x,y+h+.25,z],[12*lado,y+h,z],.045,cuerda);
+    const geo=new THREE.PlaneGeometry(48,9,64,8),a=geo.attributes.position;
+    for(let i=0;i<a.count;i++){
+      const x=a.getX(i),f=1-x*x/576;
+      a.setZ(i,f*(-.65+.07*Math.sin(x*1.5)));
+    }
+    malla(grupo,geo,tela,0,y,z).rotation.x=-PI/2;
+    for(const [x,techo,d] of anclas){
+      tubo(grupo,[x,techo-.3,d],[x,y+1,d],.14,metal);
+      for(const h of [-4.5,4.5])tubo(grupo,[x,y+.8,d],[24*Math.sign(x),y,z+h],.073,cuerda);
     }
     grupo.children[0].geometry.addEventListener('dispose',()=>{
       mapa.dispose();tela.dispose();metal.dispose();cuerda.dispose();
@@ -2334,7 +2347,7 @@ const ESC={
         if(ta){const r=new THREE.Mesh(new THREE.PlaneGeometry(W-4,L-2),new THREE.MeshLambertMaterial({map:ta}));r.rotation.set(-PI/2,0,PI);r.position.set(0,18.05,0);t.add(r);}
         fachadaArte(t,'fachada-teatro',W,Hf,0,Hf/2,-L/2-.1,PI);fachadaArte(t,'lateral-teatro',L,Hl,W/2-1.95,Hl/2,0,-PI/2);fachadaArte(t,'lateral-teatro',L,Hl,-W/2+1.95,Hl/2,0,-PI/2);{const hb=(505-118)/511*Hl;recorteArte(t,'lateral-teatro',W-3.9,hb,0,hb/2+.2,L/2-.95,0,[395/1024,1-505/511,833/1024,1-118/511]);}
       }else foto(t,'teatro',30,20,0,10,-22.2,PI,'#8f9a7a');
-      g.userData.actualizarLona=lonaTeatro(t,Hs);});
+      g.userData.actualizarLona=lonaTeatro(t,Hs,cd.casas);});
     // Jardín de la Unión: frente al Teatro Juárez, con sus laureles de la India podados en techo de sombra, bancas, faroles y el kiosko al centro
     this.union=[this.teatro[0]-6,this.teatro[1]-78];pon(this.union,ju=>{
       const tAr=texArte('kiosko-arriba'),alt=altDe(ju,Hs),G=jardineria(ju,62,alt),y0=.16;
@@ -3846,6 +3859,8 @@ function camara(dt,menu){const q=modelo.quaternion,p=modelo.position,cd=CAMS[AV_
   for(const p of PILOTOS)p.visible=!interna;
   for(const p of modelo.children)if(p.userData.soloFuera)p.visible=!interna;
   if(modelo.userData.fus)modelo.userData.fus.visible=!interna;
+  const morro=modelo.userData.morroF5;
+  if(morro)morro.scale.set(interna?.54:1,interna?.58:1,1);
   camera.fov=interna?zoomCab:62;
   if(menu){orb+=dt*.12;const d=cd.dist*1.6;camera.position.set(p.x+Math.sin(orb)*d,p.y+d*.28,p.z+Math.cos(orb)*d);camera.up.set(0,1,0);camera.lookAt(p);camera.near=.5;camera.updateProjectionMatrix();if(tab){tab.visible=false;if(tab.userData.cab)tab.userData.cab.visible=false;};return;}
   if(camModo===0){/* (6-dic, Jorge: "que el jet se vea más cerca") la cámara suaviza solo el giro (desfase relativo al avión), ya no se queda atrás con la velocidad */const distancia=AV_ID==='stuka'?16.8:cd.dist;tmpV.set(0,distancia*(AV_ID==='stuka'?.335:.22),distancia).applyQuaternion(q);const k=1-Math.exp(-dt*5);if(camOff.distanceTo(tmpV)>cd.dist*3||camPos.distanceTo(p)>cd.dist*6)camOff.copy(tmpV);camOff.lerp(tmpV,k);camPos.copy(p).add(camOff);
