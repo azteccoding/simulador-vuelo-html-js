@@ -3681,18 +3681,55 @@ const fmtSig=(v,d,mas)=>{const t=Math.abs(v).toFixed(d);return +t===0?(0).toFixe
 const curva=v=>v*Math.abs(v);let finoS={x:0,y:0},mirV={x:0,y:0};
 /* (6-dic, Jorge) F-5: alabeo del stick IZQUIERDO con curva exponencial: cerca del centro mueve poco y a fondo gira igual de rápido que antes (el derecho se queda igual) */
 const EXPO_ALA={f5:.65};
+// Back + Y: congelar el cuadro antes de avanzar el reloj o leer controles.
+let guardandoFoto=false,comboFoto=false,backPendiente=false;
+function fotoVuelo(){
+  guardandoFoto=true;
+  function terminar(blob){
+    try{
+      if(!blob)throw new Error('PNG');
+      const enlace=document.createElement('a');
+      enlace.href=URL.createObjectURL(blob);
+      enlace.download='Cielos-'+ESC_ID+'-'+AV_ID+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';
+      document.body.appendChild(enlace);
+      try{enlace.click();}finally{enlace.remove();setTimeout(()=>URL.revokeObjectURL(enlace.href),30000);}
+    }catch{mensaje('No se pudo guardar la captura');}
+    finally{tPrev=performance.now();guardandoFoto=false;}
+  }
+  try{
+    renderer.render(scene,camera);
+    renderer.domElement.toBlob(terminar,'image/png');
+  }catch{terminar(null);}
+}
+function controlFoto(p){
+  const back=!!p?.buttons[8]?.pressed,y=!!p?.buttons[3]?.pressed;
+  if(!p||!jugando||pausado||chocado||!estado){backPendiente=false;comboFoto=back&&y;return false;}
+  if(comboFoto){
+    if(!back&&!y)comboFoto=false;
+    return false;
+  }
+  if(back&&y){
+    comboFoto=true;backPendiente=false;yHold=0;yHecho=false;
+    fotoVuelo();return true;
+  }
+  // Back solo abre la lista al soltarlo para poder usarlo como modificador.
+  if(backPendiente&&!back&&MAPEO.lista?.boton===8)accion('lista');
+  backPendiente=back;
+  return false;
+}
 function entrada(dt){const inv=$('#optInv').checked?-1:1;let cab=0,ala=0,gui=0,dp=0,mx=0,my=0;
   if(tec.ArrowUp||tec.KeyW)cab-=1;if(tec.ArrowDown||tec.KeyS)cab+=1;if(tec.ArrowLeft||tec.KeyA)ala-=1;if(tec.ArrowRight||tec.KeyD)ala+=1;if(tec.KeyQ)gui-=1;if(tec.KeyE)gui+=1;
   if(tec.ShiftLeft||tec.ShiftRight||tec.Equal||tec.NumpadAdd)dp+=1;if(tec.ControlLeft||tec.ControlRight||tec.Minus||tec.NumpadSubtract)dp-=1;
   let tr=0,arr=!!tec.Enter;if(tec.KeyZ)tr-=1;if(tec.KeyX)tr+=1;
   if(tec.KeyJ)mx+=1;if(tec.KeyL)mx-=1;if(tec.KeyI)my+=1;if(tec.KeyK)my-=1;
-  const p=leePad();
+  let p=leePad();
+  if(p&&comboFoto)p={axes:p.axes,buttons:p.buttons.map((b,i)=>i===3||i===8?{pressed:false,value:0}:b)};
   if(p){{const e=EXPO_ALA[AV_ID]||0,x=valEje(p,MAPEO.alabeo);ala+=(1-e)*x+e*x*x*x;}cab+=valEje(p,MAPEO.cabeceo);
     /* stick derecho: giro fino (35 % de autoridad) salvo en modo mirar, que solo existe en cabina y hélice */
     const rx=valEje(p,MAPEO.mirarX),ry=valEje(p,MAPEO.mirarY);const fr=Math.min(1,dt*2.5);if(modoMirar&&camModo>0){mx-=curva(rx);my-=curva(ry);finoS.x+=(0-finoS.x)*fr;finoS.y+=(0-finoS.y)*fr;}else{finoS.x+=(curva(rx)*FINO_ALA-finoS.x)*fr;finoS.y+=(curva(ry)*FINO-finoS.y)*fr;}ala+=finoS.x;cab+=finoS.y;
     dp+=valEje(p,MAPEO.potenciaMas)-valEje(p,MAPEO.potenciaMenos);{const pi=botonEn(p,MAPEO.timonIzq),pd=botonEn(p,MAPEO.timonDer);/* los dos pedales a fondo = frenos de rueda, como en la cabina real */frenoPedal=pi&&pd;gui+=(pd?1:0)-(pi?1:0);}
     const mz=MAPEO.mezcla&&MAPEO.mezcla.boton,comparte=mz!=null&&MAPEO.arranque&&mz===MAPEO.arranque.boton,conMirar=mz!=null&&MAPEO.modoMirar&&mz===MAPEO.modoMirar.boton;
-    const pul={flaps:'flaps',frenos:'frenos',tren:'tren',selector:'selector',bomba:'bomba',mezcla:'mezcla',modoMirar:'modoMirar',lista:'lista',pausa:'pausa'};if(comparte||conMirar)delete pul.mezcla;if(conMirar)delete pul.modoMirar;
+    const pul={flaps:'flaps',frenos:'frenos',tren:'tren',selector:'selector',bomba:'bomba',mezcla:'mezcla',modoMirar:'modoMirar',lista:'lista',pausa:'pausa'};if(MAPEO.lista?.boton===8)delete pul.lista;if(comparte||conMirar)delete pul.mezcla;if(conMirar)delete pul.modoMirar;
     for(const k in pul){const m=MAPEO[k];if(m&&m.boton!=null){const now=botonEn(p,m);if(now&&!padPrev[m.boton])accion(pul[k]);}}
     if(botonEn(p,MAPEO.trimArriba))tr+=1;if(botonEn(p,MAPEO.trimAbajo))tr-=1;if(conMirar){/* R3: toque = modo mirar; mantener 0.4 s = mezcla / postcombustión */if(botonEn(p,MAPEO.modoMirar)){const t=performance.now();if(!r3Hold)r3Hold=t;if(t-r3Hold>=400&&!r3Hecho){r3Hecho=true;accion('mezcla');}}else{if(r3Hold&&!r3Hecho)accion(performance.now()-r3Hold>=400?'mezcla':'modoMirar');r3Hold=0;r3Hecho=false;}}
     if(comparte){/* toque corto = mezcla / postcombustión; mantener más de 0.35 s = arranque */if(botonEn(p,MAPEO.arranque)){l3Hold+=dt;if(l3Hold>=.35)arr=true;}else{if(l3Hold>0&&l3Hold<.35)accion('mezcla');l3Hold=0;}}else if(botonEn(p,MAPEO.arranque))arr=true;
@@ -3881,7 +3918,9 @@ function animaExpl(dt){if(!expl)return;explT+=dt;expl.children.forEach(m=>{m.pos
 
 /* ============ BUCLE ============ */
 let tPrev=performance.now(),acc=0,tTot=0;const DT=1/120;
-function bucle(now){requestAnimationFrame(bucle);let dt=Math.min(.1,(now-tPrev)/1000);tPrev=now;tTot+=dt;BANDERA_T.value=tTot;
+function bucle(now){requestAnimationFrame(bucle);
+  if(guardandoFoto||controlFoto(leePad()))return;
+  let dt=cl((now-tPrev)/1000,0,.1);tPrev=now;tTot+=dt;BANDERA_T.value=tTot;
   if(mundo?.userData.actualizarLona)mundo.userData.actualizarLona(now);
   if(jugando&&!pausado&&estado){entrada(dt);
     if(!chocado){acc+=dt;const ent={alturaSuelo:superficie,esAgua,viento:[0,0,0],turbulencia:ESC_ID==='baja'?.35:ESC_ID==='veracruz'?.25:.3};
@@ -3923,7 +3962,7 @@ function initGL2(){const marca=m=>{if(m&&m.isMaterial)m.needsUpdate=true;else if
 function preview(){estado=null;const I=ESC_ACT.inicio;modelo.position.set(I.x,I.y,I.z);modelo.quaternion.setFromEuler(new THREE.Euler(0,-I.rumbo*D2R,0,'YXZ'));}
 $('#btnTut').addEventListener('click',()=>{if($('#btnIr').disabled)return;tut.pend=true;$('#btnIr').click();});
 $('#btnIr').addEventListener('click',()=>{if($('#btnIr').disabled)return;tut.activo=false;iniciaAudio();if(au&&au.A.state==='suspended')au.A.resume();$('#menu').classList.add('hide');$('#hud').classList.remove('hide');jugando=true;pausado=false;camModo=0;modoMirar=false;etiquetaCam();nuevoEstado();camPos.set(0,0,0);acc=0;tPrev=performance.now();
-  $('#ayuda').innerHTML='<b>Control de Xbox:</b> '+['alabeo','mirarX','modoMirar','potenciaMas','timonIzq','camara','flaps','tren','frenos','trimArriba','selector','bomba','arranque','mezcla','lista','pausa'].map(k=>NOM_MAP(k)+' '+NOMBRES_ACC[k].split(/[:(]/)[0].trim().toLowerCase()).join(' · ')+'<br><b>Teclado:</b> flechas/WASD · Q/E pedales · Shift/Ctrl acelerador · Z/X compensador · V selector · U bomba · M mezcla · Enter arranque · Tab lista · C cámara · P o Esc pausa · H oculta esta ayuda';/* (6-dic, Jorge) sin el panel de comandos al iniciar; H lo muestra */if(tut.pend){tut.pend=false;$('#ayuda').classList.add('hide');const I=ESC_ACT.inicio,o={...I};I.y+=700;nuevoEstado();Object.assign(I,o);iniciaTutorial();}});
+  $('#ayuda').innerHTML='<b>Control de Xbox:</b> Back + Y: captura PNG &middot; '+['alabeo','mirarX','modoMirar','potenciaMas','timonIzq','camara','flaps','tren','frenos','trimArriba','selector','bomba','arranque','mezcla','lista','pausa'].map(k=>NOM_MAP(k)+' '+NOMBRES_ACC[k].split(/[:(]/)[0].trim().toLowerCase()).join(' · ')+'<br><b>Teclado:</b> flechas/WASD · Q/E pedales · Shift/Ctrl acelerador · Z/X compensador · V selector · U bomba · M mezcla · Enter arranque · Tab lista · C cámara · P o Esc pausa · H oculta esta ayuda';/* (6-dic, Jorge) sin el panel de comandos al iniciar; H lo muestra */if(tut.pend){tut.pend=false;$('#ayuda').classList.add('hide');const I=ESC_ACT.inicio,o={...I};I.y+=700;nuevoEstado();Object.assign(I,o);iniciaTutorial();}});
 function irMenu(){tut.activo=false;setTimeout(()=>enfoca($('#btnIr')),0);jugando=false;pausado=false;chocado=false;$('#pausa').classList.add('hide');$('#fin').classList.add('hide');$('#hud').classList.add('hide');$('#menu').classList.remove('hide');if(expl){scene.remove(expl);expl=null;}ctl.post=false;preview();}
 $('#btnCont').onclick=()=>accion('pausa');$('#btnPausa').onclick=e=>{e.stopPropagation();if(jugando&&!pausado&&!chocado)accion('pausa');};$('#btnSalta').onclick=()=>{saltaPaso();accion('pausa');};$('#btnTutAter').onclick=()=>{accion('pausa');irAterrizajeTut();};$('#btnLista').onclick=()=>{sis.lista=!sis.lista;accion('pausa');};$('#btnFinR').onclick=()=>{nuevoEstado();};$('#btnFinM').onclick=irMenu;$('#btnTutCero').onclick=()=>{try{localStorage.removeItem('cielos-tut-'+AV_ID);}catch(e){}accion('pausa');const I=ESC_ACT.inicio,o={...I};I.y+=700;tut.activo=false;nuevoEstado();Object.assign(I,o);iniciaTutorial(true);};$('#btnRei').onclick=()=>{accion('pausa');nuevoEstado();};$('#btnMen').onclick=irMenu;
 document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.cerrar).classList.add('hide');asignando=null;});
