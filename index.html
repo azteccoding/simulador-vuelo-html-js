@@ -927,8 +927,8 @@ function piloto(parent,x,y,z,w0){
 function carlingaStuka(g){
   const cab=new THREE.Group();cab.name='Carlinga exterior';cab.userData.soloFuera=true;g.add(cab);
   // Estaciones longitudinales con ancho, altura de la solera y techo.
-  const filas=[[-2.21,.30,.68,.82],[-1.68,.43,.61,1.27],[-1.45,.44,.60,1.32],
-    [-.33,.44,.57,1.30],[.53,.42,.54,1.25],[.73,.39,.52,1.19],[1.26,.27,.51,.68]];
+  const filas=[[-2.16,.36,.57,.76],[-1.74,.435,.56,1.27],[-1.53,.44,.56,1.32],
+    [-.59,.44,.55,1.31],[.49,.435,.53,1.26],[.78,.415,.51,1.19],[1.04,.34,.49,.64]];
   const cristal=new THREE.MeshPhongMaterial({color:0x11354e,specular:0x99cce4,shininess:95,
     emissive:0x020912,transparent:true,opacity:.62,depthWrite:false,side:THREE.FrontSide});
   const junta=MP('#30373f',.52,.16),borde=MP('#a6adb1',.42,.32);
@@ -944,6 +944,15 @@ function carlingaStuka(g){
       tubo(cab,subir(a[j]),subir(b[j]),.018,borde);
     }
   }
+  // Cierre posterior y mástil exterior, independientes de la vista del piloto.
+  const fin=filas3[filas3.length-1];
+  cara(fin[0],fin[5],fin[4],fin[1]);cara(fin[1],fin[4],fin[3],fin[2]);
+  for(const j of [1,4]){
+    for(let i=1;i<filas3.length;i++)tubo(cab,filas3[i-1][j],filas3[i][j],.018,junta);
+    for(const i of [1,5])tubo(cab,filas3[i][j===1?0:5],filas3[i][j],.022,junta);
+  }
+  tubo(cab,[0,1.21,-.35],[0,2.18,-.22],.025,junta);
+  tubo(cab,[0,.77,.9],[0,.95,1.72],.034,junta);
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));geo.computeVertexNormals();
   malla(cab,geo,cristal).renderOrder=3;
@@ -1021,7 +1030,7 @@ function acabado(g,id){
     for(let i=-5;i<=5;i++)pieza(new THREE.BoxGeometry(.018,.38,.02),aluminio,i*.074,-.87,-4.99);
     for(const s of [-1,1])for(let i=0;i<6;i++){
       const z=-4.53+i*.195;
-      linea([[s*.53,.18,z],[s*.66,.18,z+.045],[s*.69,.18,z+.14]],.063,MP('#544438',.64,.45));
+      linea([[s*.46,-.18,z],[s*.59,-.19,z+.045],[s*.61,-.19,z+.14]],.063,MP('#544438',.64,.45));
     }
   }
   if(id==='triplano'||id==='zero'){
@@ -1131,14 +1140,34 @@ const MODELOS={
     const t=new THREE.Group();t.name='fijo';g.add(t);ala(t,{semi:.9,cr:.4,ct:.4,t:.12,y0:-1.15,z0:-1.3},R);rueda(t,.36,.12,.85,-1.15,-1.1);rueda(t,.36,.12,-.85,-1.15,-1.1);
     piloto(g,0,.72,.35);helice(g,2,1.3,'#6b4428',-2.35,0,'#2b2b2b');return g;},
   stuka(){const g=new THREE.Group(),Cm=MP('#ffffff',.65,.05,{vertexColors:true}),top='#81878d',bot='#abb1b6';
-    g.userData.fus=malla(g,bicolor(fuselaje([[-5.55,.25],[-5.3,.62],[-4.6,.72],[-3,.74],[-1,.72],[1,.62],[3,.42],[4.8,.2],[5.6,.08]],.82,1.08),top,bot),Cm);
-    malla(g,new THREE.BoxGeometry(1.0,.55,1.3),MP('#474c51',.7),0,-.85,-4.3);
-
-    const gul=y=>y<2.3?-y*Math.tan(14*D2R):-2.3*Math.tan(14*D2R)+(y-2.3)*Math.tan(8*D2R);
-    ala(g,{semi:6.9,cr:2.75,ct:1.25,punta:.85,t:.15,camber:.03,y0:-.45,z0:-1.6,diedro:gul,est:14,col:[top,bot]},MP('#ffffff',.65,.05,{vertexColors:true}));
-    for(const s of[-1,1]){cruz(g,.45,s*5.4,-.2,-.8,-PI/2);cruz(g,.4,s*.68,0,2.6,0,s*PI/2);for(let i=0;i<3;i++)tubo(g,[s*(3.5+i*.6),-1.05+i*.05,-1.15],[s*(3.9+i*.6),-1.02+i*.05,-1.15],.03,MP('#555',.5,.5));}
-    ala(g,{semi:2.5,cr:1.35,ct:.85,punta:.7,t:.08,y0:.35,z0:4.2,col:[top,bot]},MP('#ffffff',.65,0,{vertexColors:true}));aleta(g,{semi:1.7,cr:1.5,ct:.9,punta:.6,t:.08,z0:4.1,yb:.45,flecha:12},MP(top,.65));
-    const t=new THREE.Group();t.name='fijo';g.add(t);for(const s of[-1,1]){const pn=malla(t,new THREE.SphereGeometry(.42,16,12),MP(top,.6),s*2.25,-1.75,-1.2);pn.scale.set(.6,2.6,1.7);rueda(t,.42,.18,s*2.25,-2.55,-1.2);}
+    g.userData.fus=malla(g,bicolor(fuselaje([[-5.65,.38],[-5.4,.55],[-4.9,.63],[-3.34,.7],[-3.12,.76],[-1,.79],[.9,.69],[3.4,.46],[4.8,.38],[5.64,.31],[5.85,.06]],.82,1.08),top,bot),Cm);
+    const acero=MP('#474c51',.7),gris=MP(top,.65),claro=MP(bot,.6);
+    malla(g,fuselaje([[-4.96,.47],[-4.78,.52],[-3.97,.51],[-3.48,.29]],1,.78),acero,0,-.79,0);
+    malla(g,fuselaje([[-5.91,.29],[-5.76,.38],[-5.54,.41]]),acero);
+    const gul=x=>x<2.25?-.30*x:-.675+(x-2.25)*.16;
+    ala(g,{semi:6.9,cr:2.86,ct:1.18,punta:.91,t:.15,camber:.03,y0:-.34,z0:-2.35,flecha:6,diedro:gul,est:47,col:[top,bot]},Cm);
+    ala(g,{semi:2.45,cr:1.49,ct:.85,punta:.82,t:.09,y0:.20,z0:3.81,flecha:9,col:[top,bot]},Cm);
+    aleta(g,{semi:2.05,cr:2.01,ct:1.21,punta:.91,t:.10,z0:3.79,yb:-.08,flecha:21},gris);
+    const t=new THREE.Group();t.name='fijo';g.add(t);
+    for(const s of [-1,1]){
+      cruz(g,.45,s*5.4,-.328,-1.04,-PI/2,-s*.14);
+      cruz(g,.36,s*.425,0,2.75,0,s*PI/2).rotation.y+=s*.08;
+      tubo(g,[s*.39,-.34,4.58],[s*1.69,.19,4.71],.033,gris);
+      // Flaps ranurados con bisagras bajo el borde de salida.
+      for(const [x,l] of [[.83,1.37],[2.29,1.93],[4.29,1.77]]){
+        const z=.47-.138*x;
+        const flap=malla(g,alaGeo({semi:l,lado:s,cr:.30,ct:.24,t:.16,flecha:-7,diedro:d=>gul(x+d)-gul(x)}),gris,s*x,gul(x)-.46,z);
+        flap.rotation.x=.10;
+        for(const d of [.14,l-.14])tubo(g,[s*(x+d),gul(x+d)-.4,z-.22-.13*d],[s*(x+d),gul(x+d)-.48,z+.1-.13*d],.021,acero);
+      }
+      const x=s*2.25;
+      const pata=malla(t,fuselaje([[-.55,.23],[-.27,.24],[.23,.18],[.62,.21]],.85,1.45),gris,x,-1.53,-1.63);
+      pata.rotation.x=1.32;
+      malla(t,fuselaje([[-2.32,.025],[-2.18,.31],[-1.83,.45],[-1.46,.37],[-.92,.15],[-.72,.014]],.56,.89),gris,x,-2.31,0);
+      rueda(t,.42,.18,x,-2.55,-1.83);
+    }
+    tubo(t,[0,-.23,4.76],[0,-.86,5.05],.061,claro);
+    rueda(t,.205,.105,0,-.87,5.05);
     piloto(g,0,.91,-1.2,.50);piloto(g,0,.87,.3,.48);heliceImg(helice(g,3,1.7,'#2a2a2a',-5.75,0,'#d1b21a'),1.7,'helice-stuka-frente',[.503,.662,1.1011],'helice-stuka-cabina',[.5,.65,1.087]);return g;},
   zero(){const g=new THREE.Group(),A='#bdb8a0',Cm=MP('#ffffff',.5,.1,{vertexColors:true});
     malla(g,bicolor(fuselaje([[-3.95,.66],[-3.6,.7],[-3,.72],[-1.5,.68],[0,.62],[1.5,.5],[3,.32],[4.4,.12],[4.65,.04]],1,1.05),A,'#a8a48f'),Cm);
