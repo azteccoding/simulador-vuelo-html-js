@@ -1795,6 +1795,76 @@ function geoMuros(n){const P=[],N=[],U=[],I=[],bandas=[[-1,0,.02,.07,1]];if(n===
 /* dibuja la ciudad con instancias: muros por imagen de fachada y número de pisos, azoteas hundidas tras el pretil, cuartos de azotea y tinacos */
 // Relieve de cantera. Las coordenadas se miden en las vistas frontal (224 x 420)
 // y lateral. La malla permanece fija al cambiar de cámara.
+// Portico del Juarez. Agrupar las piezas en una sola malla con colores por vertice.
+function musasJuarez(t){
+  const g=new THREE.Group(),piedra='#997354',borde='#be9975',bronce='#505e55',luz='#727d6f',sombra='#35413c';
+  bx(g,32,1,14.9,'#ab5544',0,17.57,-21.55);
+  bx(g,32,2.6,2.3,piedra,0,19.35,-28.82);
+  for(const y of [18.26,20.23,20.66])bx(g,32.4,.18,2.66,borde,0,y,-28.82);
+  for(const x of [-15.4,15.4]){
+    bx(g,1.1,2.4,13.4,piedra,x,19.19,-21.1);
+    bx(g,1.28,.18,13.6,borde,x,20.46,-21.1);
+  }
+  for(let k=-15;k<=15;k++)bx(g,.34,.42,.48,borde,k,19.92,-29.95);
+  bx(g,29,.2,.62,borde,0,21.96,-28.78);
+  for(let k=-24;k<=24;k++)cy(g,.095,.135,1.22,piedra,k*.58,21.33,-28.78,0,0,0,6);
+  const metal=M(bronce);
+  for(let i=0;i<8;i++){
+    const x=(i-3.5)*4.05;
+    bx(g,1.6,1.8,1.56,piedra,x,21.59,-28.8);
+    bx(g,1.92,.23,1.84,borde,x,22.51,-28.8);
+    cy(g,.78,.85,.18,sombra,x,22.7,-28.8,0,0,0,16);
+    const o=new THREE.Group();g.add(o);o.position.set(x,22.78,-28.8);
+    const dir=i%2?1:-1;
+    o.rotation.y=dir*(.13+.08*(i%3));
+    const bola=(x,y,z,w,h,d,col=bronce)=>{
+      const m=malla(o,new THREE.SphereGeometry(1,12,8),M(col),x,y,z);
+      m.scale.set(w,h,d);
+    };
+    // Pliegues longitudinales con la cintura desplazada sobre la pierna de apoyo.
+    const perfil=[[0,.68],[.15,.72],[.85,.56],[1.62,.5],[1.96,.52],[2.29,.37],[2.65,.52],[2.86,.53],[3.01,.23]];
+    const tunica=new THREE.LatheGeometry(perfil.map(([h,r])=>new THREE.Vector2(r,h)),48);
+    const a=tunica.attributes.position;
+    for(let j=0;j<a.count;j++){
+      const h=a.getY(j),ang=Math.atan2(a.getX(j),a.getZ(j));
+      const f=1+(.12-.024*h)*Math.cos(11*ang+h*.69);
+      a.setXYZ(j,a.getX(j)*f+dir*.145*Math.sin(h*1.12),h,a.getZ(j)*f*.76);
+    }
+    tunica.computeVertexNormals();malla(o,tunica,metal);
+    bola(0,3.06,0,.18,.28,.18);
+    bola(-dir*.07,3.39,-.06,.29,.36,.29,luz);
+    bola(-dir*.07,3.55,.04,.33,.28,.32,sombra);
+    bola(-dir*.07,3.58,.32,.195,.19,.18);
+    bola(-dir*.1,3.36,-.337,.06,.088,.065);
+    tubo(o,[-.41,2.88,-.16],[.35,2.35,-.29],.095,metal);
+    for(const lado of [-1,1]){
+      const alto=lado===dir,pose=i%4;
+      const codo=alto?[lado*.84,pose===0?3.16:2.41,-.23]:[lado*.67,2.22,.01];
+      const mano=alto?[[1.16,4.05,-.36],[1.31,2.78,-.42],[.22,2.87,-.52],[1.32,2.08,-.44]][pose]:[.26,1.86,-.43];
+      mano[0]*=lado;
+      bola(lado*.44,2.77,0,.245,.245,.25);
+      tubo(o,[lado*.42,2.8,0],codo,.159,metal);
+      bola(...codo,.16,.16,.16);
+      tubo(o,codo,mano,.125,metal);bola(...mano,.15,.175,.145,luz);
+      if(alto&&pose===1)bx(o,.45,.59,.11,luz,...mano,0,.32,.14);
+      if(alto&&pose===3)tubo(o,[mano[0],0,-.44],[mano[0],3.35,-.44],.055,metal);
+    }
+  }
+  g.updateMatrixWorld(true);
+  const pos=[],nor=[],col=[];
+  g.traverse(m=>{
+    if(!m.isMesh)return;
+    const geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry;
+    geo.applyMatrix4(m.matrixWorld);
+    pos.push(...geo.attributes.position.array);nor.push(...geo.attributes.normal.array);
+    const c=m.material.color;
+    for(let j=0;j<geo.attributes.position.count;j++)col.push(c.r,c.g,c.b);
+  });
+  const geo=new THREE.BufferGeometry();
+  for(const [k,v] of [['position',pos],['normal',nor],['color',col]])geo.setAttribute(k,new THREE.Float32BufferAttribute(v,3));
+  const conjunto=malla(t,geo,M('#ffffff',{vertexColors:true}));
+  conjunto.name='Musas del Teatro Juarez';conjunto.castShadow=conjunto.receiveShadow=true;
+}
 // Lona entre la escalinata del teatro y el Jardin de la Union.
 function lonaTeatro(t,Hs,casas){
   const suelo=altDe(t,Hs),z=-44;
@@ -2344,8 +2414,24 @@ const ESC={
     this.teatro=P(21.0167,-101.2549);pon(this.teatro,t=>{bx(t,30,20,44,'#8f9a7a',0,10);for(let i=-3;i<=3;i++)cy(t,1,1.1,12,'#c9c4b2',i*4,14,-23);bx(t,30,3,4,'#6f7a5c',0,21,-23);for(let i=-3;i<=3;i+=2)sp(t,1.3,'#4b6b4a',i*4,24,-23,1,2,1);bx(t,26,4,40,'#5a7d5a',0,22);for(let i=0;i<6;i++)bx(t,30,1,3,'#c9c4b2',0,i*.8,-28-i*2);if(texArte('fachada-teatro')&&texArte('lateral-teatro')){/* Teatro Juárez con las imágenes de ChatGPT: fachada con escalinata y Musas, costados con la cúpula, azotea desde arriba */
         t.children.forEach(c=>c.visible=false);const ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1,W=36,L=60,Hf=W/ap('fachada-teatro'),Hl=L/ap('lateral-teatro');
         bx(t,W-4,18,L-2,'#a99a7e',0,9,0);const ta=texArte('teatro-arriba');
-        if(ta){const r=new THREE.Mesh(new THREE.PlaneGeometry(W-4,L-2),new THREE.MeshLambertMaterial({map:ta}));r.rotation.set(-PI/2,0,PI);r.position.set(0,18.05,0);t.add(r);}
-        fachadaArte(t,'fachada-teatro',W,Hf,0,Hf/2,-L/2-.1,PI);fachadaArte(t,'lateral-teatro',L,Hl,W/2-1.95,Hl/2,0,-PI/2);fachadaArte(t,'lateral-teatro',L,Hl,-W/2+1.95,Hl/2,0,-PI/2);{const hb=(505-118)/511*Hl;recorteArte(t,'lateral-teatro',W-3.9,hb,0,hb/2+.2,L/2-.95,0,[395/1024,1-505/511,833/1024,1-118/511]);}
+        // Excluir las figuras impresas del techo y de las fachadas.
+        if(ta){
+          const r=recorteArte(t,'teatro-arriba',W-4,43,0,18.05,7.5,0,[0,.27,1,1]);
+          r.rotation.set(-PI/2,0,PI);
+          const terraza=recorteArte(t,'teatro-arriba',29.8,14,0,18.11,-21,0,[.19,.278,.81,.377]);
+          terraza.rotation.x=-PI/2;
+        }
+        const frente=Hf*.767;
+        recorteArte(t,'fachada-teatro',W,frente,0,frente/2,-L/2-.1,PI,[0,0,1,.767]);
+        for(const lado of [-1,1]){
+          const x=lado*(W/2-1.95),ry=-lado*PI/2;
+          recorteArte(t,'lateral-teatro',L,Hl*.755,x,Hl*.3775,0,ry,[0,0,1,.755]);
+          recorteArte(t,'lateral-teatro',L*.25,Hl*.075,x,Hl*.7925,-lado*L*.375,ry,[.27,.755,.385,.83]);
+          recorteArte(t,'lateral-teatro',L*.75,Hl*.075,x,Hl*.7925,lado*L*.125,ry,[.25,.755,1,.83]);
+          recorteArte(t,'lateral-teatro',L*.75,Hl*.17,x,Hl*.915,lado*L*.125,ry,[.25,.83,1,1]);
+        }
+        musasJuarez(t);
+        {const hb=(505-118)/511*Hl;recorteArte(t,'lateral-teatro',W-3.9,hb,0,hb/2+.2,L/2-.95,0,[395/1024,1-505/511,833/1024,1-118/511]);}
       }else foto(t,'teatro',30,20,0,10,-22.2,PI,'#8f9a7a');
       g.userData.actualizarLona=lonaTeatro(t,Hs,cd.casas);});
     // Jardín de la Unión: frente al Teatro Juárez, con sus laureles de la India podados en techo de sombra, bancas, faroles y el kiosko al centro
