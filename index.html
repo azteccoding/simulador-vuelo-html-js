@@ -2429,16 +2429,26 @@ const ESC={
   decorar(g,Hs,q){const r=rnd(7),P=(la,lo)=>geo('guanajuato',la,lo);
     const PR=presaGto(g,this,q,P(21.0105,-101.2420));/* Presa de la Olla: se calcula antes que la ciudad (las casas y la avenida la rodean) */
     const paleta=['#d39a45','#b8553f','#3f6c9e','#c97393','#6f9455','#dcc06e','#8a6aa0','#d88447','#5aa1ab','#a8473a','#e8e0cf','#d4b47a'];
-    const libre=[[21.0154,-101.2557,58],[21.0177,-101.2566,45],[21.0172,-101.2570,62],[21.0186,-101.2563,14],[21.0167,-101.2549,48],[21.0189,-101.2593,48]].map(([la,lo,rr])=>[...P(la,lo),rr]);
+    const libre=[[21.0154,-101.2557,58],[21.0172,-101.2570,62],[21.0186,-101.2563,14],[21.0167,-101.2549,48],[21.0189,-101.2593,48]].map(([la,lo,rr])=>[...P(la,lo),rr]);
     {const t=P(21.0167,-101.2549);libre.push([t[0]-6,t[1]-78,50]);}/* Jardín de la Unión */
     libre.push([...P(21.0163,-101.2576),30]);/* entrada del túnel del Callejón del Beso */
     /* huellas completas de los hitos que se salen de su círculo: [x, z, giro, ancho, fondo] */
     const giro=(p,ry,lx,lz)=>[p[0]+lx*Math.cos(ry)+lz*Math.sin(ry),p[1]-lx*Math.sin(ry)+lz*Math.cos(ry)],rects=[];
-    const plaza=P(21.0172,-101.2570),granero=P(21.0189,-101.2593),iglesia=P(21.0177,-101.2566);
-    // El extremo -X del jardín mira a la Alhóndiga y la fachada -Z al monumento.
-    const angPaz=Math.atan2(granero[1]-plaza[1],plaza[0]-granero[0]),estatua=giro(plaza,angPaz,(36-384)*46/768,(360-298)*46/768),angB=Math.atan2(iglesia[0]-estatua[0],iglesia[1]-estatua[1]);
-    {const pz=P(21.0172,-101.2570),un=P(21.0186,-101.2563),al=P(21.0189,-101.2593),pi=P(21.0154,-101.2557),pr=P(21.0105,-101.2420);
-      rects.push([...giro(pz,angPaz,0,4),angPaz,120,92],[...giro(un,.1,3,-19.5),.1,40,93],[...giro(un,.1,62,2),.1,104,50]/* huella en L: cuerpo de cantera con escalinata, y ala blanca */,[al[0]-52,al[1],0,44,84],[pi[0],pi[1]-10,0,86,72],...PR.rects);}
+    const plaza=P(21.0172,-101.2570),granero=P(21.0189,-101.2593);
+    const angPaz=Math.atan2(granero[1]-plaza[1],plaza[0]-granero[0]);
+    // Un mismo centro para el monumento, el anillo y el eje de la portada.
+    const Wj=46,J=(X,Y)=>[(X-384)*Wj/768,(Y-298)*Wj/768],cc=J(478,355);
+    const estatua=giro(plaza,angPaz,...cc),angB=PI/2+.24;
+    const iglesia=giro(estatua,angB,0,54); // fachada en -Z, a 26 m del monumento
+    libre.push([...iglesia,40]);
+    // La calle 28 de Septiembre sigue el lado norte. La explanada ocupa el oeste (-X).
+    const angAl=-22*PI/180;
+    const patio=giro(granero,angAl,-60,0);
+    const ladosPaz=[[-62,-6,3,-26],[-62,11,46,31]];
+    {const un=P(21.0186,-101.2563),pi=P(21.0154,-101.2557);
+      rects.push([...giro(plaza,angPaz,-6,2),angPaz,138,76],[...iglesia,angB,44,72],
+        [...giro(un,.1,3,-19.5),.1,40,93],[...giro(un,.1,62,2),.1,104,50],
+        [...patio,angAl,60,74],[pi[0],pi[1]-10,0,86,72],...PR.rects);}
     /* avenida de asfalto por el fondo de la cañada (camino de menor altura, suavizado) */
     const aven=[];{let pz=null;for(let x=-3000;x<=2600;x+=30){let bz=0,bh=1e9;const z0=pz==null?-1700:pz-120,z1=pz==null?1500:pz+120;for(let z=z0;z<=z1;z+=10){const h=Hs(x,z);if(h<bh){bh=h;bz=z;}}aven.push([x,bz]);pz=bz;}
       for(let k=0;k<4;k++)for(let i=1;i<aven.length-1;i++)aven[i][1]=(aven[i-1][1]+aven[i][1]*2+aven[i+1][1])/4;}
@@ -2452,8 +2462,8 @@ const ESC={
       const hil=(x0,z0,x1,z1,gir)=>{const Lh=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/Lh,uz=(z1-z0)/Lh;let t=0;while(t<Lh-4){let w=Math.min(Lh-t,8+r2()*5.5);if(Lh-t-w<5)w=Lh-t;const d=10+r2()*2.5,[x,z]=giro(pz,angPaz,x0+ux*(t+w/2),z0+uz*(t+w/2)),ry=angPaz+gir,u=r2(),n=u<.25?2:u<.8?3:4;
           let lo=1e9,hi=-1e9;for(const [a,b] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){const h=Hs(x+Math.cos(ry)*a*w+Math.sin(ry)*b*d,z-Math.sin(ry)*a*w+Math.cos(ry)*b*d);lo=Math.min(lo,h);hi=Math.max(hi,h);}
           const pi=lo+(hi-lo)*.5;cd.casas.push([x,z,ry,w,d,lo-1.2,pi,pi+n*(3.5+r2()*.4)+.55,n,Math.hypot(x+80,z+50)]);t+=w-.05;}};
-      hil(-50,38.5,50,38.5,0);hil(-52.5,-35,-52.5,32,-PI/2);hil(52.5,-22,52.5,32,PI/2);}
-    const ex=casasGto(g,cd.casas,q,r,paleta,[[...P(21.0177,-101.2566),220],[...P(21.0186,-101.2563),220],[...P(21.0167,-101.2549),260],[...P(21.0189,-101.2593),220],[...P(21.0154,-101.2557),260],[...P(21.0105,-101.2420),450],[...P(21.0172,-101.2570),200]]);/* banderas en balcones y ventanas, lejos de los monumentos */{const MON=[[...P(21.0177,-101.2566),220],[...P(21.0186,-101.2563),220],[...P(21.0167,-101.2549),260],[...P(21.0189,-101.2593),220],[...P(21.0154,-101.2557),260],[...P(21.0105,-101.2420),450],[...P(21.0172,-101.2570),200]];this.banderas=banderasBalcones(g,cd.casas,rnd(404),q?160:70,h=>MON.some(([mx,mz,rr])=>Math.hypot(h[0]-mx,h[1]-mz)<rr*.6));}{/* (5-dic, Jorge) huizaches: los árboles de lotes, patios y huecos de la ciudad son huizaches (imagen cruzada) en vez de copas redondas */
+      for(const [x,z,u,v] of ladosPaz)hil(x,z,u,v,Math.atan2(z-v,u-x));}
+    const ex=casasGto(g,cd.casas,q,r,paleta,[[...iglesia,220],[...P(21.0186,-101.2563),220],[...P(21.0167,-101.2549),260],[...P(21.0189,-101.2593),220],[...P(21.0154,-101.2557),260],[...P(21.0105,-101.2420),450],[...P(21.0172,-101.2570),200]]);/* banderas en balcones y ventanas, lejos de los monumentos */{const MON=[[...P(21.0177,-101.2566),220],[...P(21.0186,-101.2563),220],[...P(21.0167,-101.2549),260],[...P(21.0189,-101.2593),220],[...P(21.0154,-101.2557),260],[...P(21.0105,-101.2420),450],[...P(21.0172,-101.2570),200]];this.banderas=banderasBalcones(g,cd.casas,rnd(404),q?160:70,h=>MON.some(([mx,mz,rr])=>Math.hypot(h[0]-mx,h[1]-mz)<rr*.6));}{/* (5-dic, Jorge) huizaches: los árboles de lotes, patios y huecos de la ciudad son huizaches (imagen cruzada) en vez de copas redondas */
       const AP=ARTE_INFO.aspecto||{},tHz=texArte('arbol-huizache'),tLa=texArteSinBlanco('arbol-almendro'),tJa=texArteProc('arbol-huizache','jacaranda',pxJacaranda),fuera=p=>Math.hypot(p[0]+80,p[1]+50)>1150,sol=q?this.sol:null;
       if(!tHz)arbolesGto(g,Hs,cd.arboles,r);else{/* (2a pasada) tres especies con tinte, tamaño y espejo por árbol: huizaches, laureles de la India (la imagen del almendro en verde oscuro) y jacarandas en flor */
         const hz=[],la=[],ja=[],r2=rnd(91);cd.arboles.forEach(p=>{/* se gasta el mismo azar que antes para no mover lo que sigue */if(fuera(p)){r();r();}else r();r();});
@@ -2482,12 +2492,20 @@ const ESC={
     // Plaza de la Paz: explanada frente a la Basílica, jardín con árboles, Monumento a la Paz y edificios alrededor
     this.paz=plaza;pon(this.paz,pz=>{pz.rotation.y=angPaz;const alt=altDe(pz,Hs);
       /* la plaza sigue la pendiente del relieve, como la real: empedrado, banqueta de cantera rosa alrededor del jardín y el jardín encima */
-      losa(pz,90,60,texPropia('calle-empedrada')||texEmpedrado(),18,12,0,.14,0,'#a89a85',alt);
+      const piso=texPropia('calle-empedrada')||texEmpedrado();
+      // Subdividir los lados largos para que el empedrado siga la pendiente.
+      const sueloPlaza=(pts,...args)=>losaPoli(pz,pts.flatMap(([x,z],i)=>{
+        const [u,v]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(u-x,v-z)/3);
+        return Array.from({length:n},(_,j)=>[x+(u-x)*j/n,z+(v-z)*j/n]);
+      }),...args);
+      sueloPlaza([[-62,0],[4,-20],[24,-23],[48,25],[-62,5]],piso,5,5,.14,alt,'#a89a85');
       /* el jardín sigue el trazo de la imagen aérea (768 px = 46 m; se recorta la franja de arriba, donde asoma un edificio): J convierte pixeles de la imagen a metros de la plaza */
-      const tJar=texArte('jardin-arriba'),W=46,s=W/768,D=496*s,J=(X,Y)=>[(X-384)*s,(Y-298)*s],G=jardineria(pz,75,alt),y0=.22,tCa=texCantera();
-      losa(pz,W+7,D+7,tCa,(W+7)/2.4,(D+7)/6.4,0,.18,0,'#c9a79a',alt);
-      const A=[[2,192],[98,192],[98,536],[2,536]].map(q=>J(...q)),B=[[126,180],[440,97],[400,140],[350,178],[318,212],[298,255],[284,300],[282,343],[126,343]].map(q=>J(...q)),Cc=[[126,382],[282,382],[284,430],[300,490],[330,544],[126,544]].map(q=>J(...q)),cc=J(478,355),ri=97*s,rd=192*s,rl=137*s;
-      if(tJar){tJar.repeat.set(1,496/546);losa(pz,W,D,tJar,1,1,0,y0,0,'#55703c',alt);}
+      const tJar=texArte('jardin-arriba'),W=Wj,s=W/768,D=496*s,G=jardineria(pz,75,alt),y0=.22,tCa=texCantera();
+      sueloPlaza([[-53,1],[-22,-8],[6,-15],[16,-12],[22,0],[18,14],[8,17],[-23,15],[-53,5]],tCa,2.4,6.4,.18,alt,'#c9a79a');
+      const A=[[2,192],[98,192],[98,536],[2,536]].map(q=>J(...q)),B=[[126,180],[440,97],[400,140],[350,178],[318,212],[298,255],[284,300],[282,343],[126,343]].map(q=>J(...q)),Cc=[[126,382],[282,382],[284,430],[300,490],[330,544],[126,544]].map(q=>J(...q)),ri=97*s,rd=192*s,rl=137*s;
+      if(tJar){tJar.repeat.set(1,496/546);const jardin=sueloPlaza([[-23,-6.4],[5,-14],[13,-12],[19,-6],[21,3],[18,11],[12,14.8],[-23,14.8]],tJar,W,D,y0,alt,'#55703c');
+        const {position,uv}=jardin.geometry.attributes;
+        for(let i=0;i<uv.count;i++)uv.setXY(i,.5+position.getX(i)/W,.5-position.getZ(i)/D);}
       else{/* sin la imagen aérea: prados de pasto en los mismos arriates y en la rotonda */const tPa=texPropia('pasto');
         for(const pol of[A,B,Cc]){const xs=pol.map(q=>q[0]),zs=pol.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);losa(pz,x1-x0,z1-z0,tPa,(x1-x0)/4,(z1-z0)/4,(x0+x1)/2,y0,(z0+z1)/2,'#55703c',alt);}
         losa(pz,rd*2,rd*2,tPa,rd/2,rd/2,cc[0],y0,cc[1],'#55703c',alt);losa(pz,ri*2,ri*2,tCa,ri*2/2.4,ri*2/6.4,cc[0],y0+.03,cc[1],'#c9a79a',alt);}
@@ -2497,11 +2515,13 @@ const ESC={
       const g2r=a=>a*PI/180;G.arco(cc[0],cc[1],ri,g2r(-53),g2r(53),{y:y0,fuera:true});G.arco(cc[0],cc[1],ri,g2r(103),g2r(257),{y:y0,seto:false});
       G.arco(cc[0],cc[1],rd,g2r(-66),g2r(66),{y:y0});G.arco(cc[0],cc[1],rl,g2r(114),g2r(246),{y:y0});
       for(const [a,ro] of [[-66,rd],[66,rd],[114,rl],[246,rl]]){const c=Math.cos(g2r(a)),sn=Math.sin(g2r(a));G.borde([[cc[0]+c*ri,cc[1]+sn*ri],[cc[0]+c*ro,cc[1]+sn*ro]],false,{y:y0,seto:false});}
-      /* fuente de cantera al centro de la rotonda */
-      {const yf=alt(cc[0],cc[1])+y0-.05;if(texArte('jardin-fuente')){const af=(ARTE_INFO.aspecto&&ARTE_INFO.aspecto['jardin-fuente'])||1,wf=5.6;for(const ry of[0,PI/2]){const f=fachadaArte(pz,'jardin-fuente',wf,wf/af,cc[0],yf+wf/af/2,cc[1],ry);if(f){f.material.emissive=new THREE.Color('#ffffff');f.material.emissiveMap=f.material.map;f.material.emissiveIntensity=.45;}}}
-        else{cy(pz,2.7,2.8,.9,cant,cc[0],yf+.25,cc[1],0,0,0,20);cy(pz,2.4,2.4,.1,'#5f8f9a',cc[0],yf+.68,cc[1],0,0,0,20);cy(pz,.35,.5,2.2,cantR,cc[0],yf+1.4,cc[1]);cy(pz,1.3,.3,.35,cantR,cc[0],yf+2.4,cc[1],0,0,0,16);cy(pz,.18,.25,1,cantR,cc[0],yf+3,cc[1]);}}
-      /* Monumento a la Paz en el eje del jardín, dentro de su cuadro de seto */
-      {const m=J(36,360);monumentoPaz(pz,m[0],alt(m[0],m[1])+y0,m[1]);G.borde([[m[0]-1.9,m[1]-1.9],[m[0]+1.9,m[1]-1.9],[m[0]+1.9,m[1]+1.9],[m[0]-1.9,m[1]+1.9]],true,{y:y0,reja:false,guarn:false,fuera:true,hSeto:.55,aSeto:.6});}
+      // El único monumento ocupa la rotonda, entre las dos escalinatas.
+      const disco=Array.from({length:48},(_,i)=>[cc[0]+ri*Math.cos(i*PI/24),cc[1]+ri*Math.sin(i*PI/24)]);
+      losaPoli(pz,disco,tCa,2.4,6.4,y0+.08,alt,'#c9a79a');
+      monumentoPaz(pz,cc[0],alt(...cc)+y0+.08,cc[1]);
+      const punta=[[-48,3],[-25,-4.5],[-25,11]];
+      sueloPlaza(punta,texPropia('pasto'),4,4,y0,alt,'#55703c');
+      G.borde(punta,true,{y:y0});
       /* topiarios (bolas, conos y arbolitos de copa redonda) y rosales, donde la imagen tiene sus arbustos y flores */
       for(const [X,Y,ra,tr] of [[270,215,1.25,.9],[175,268,.95,0],[175,455,.95,0],[270,515,1.2,.9],[36,250,.8,1.1],[36,470,.8,1.1]]){const q=J(X,Y);G.bola(q[0],q[1],ra,y0,tr);}
       for(const [X,Y,ra,h] of [[156,208,.6,1.9],[156,318,.6,1.9],[156,408,.6,1.9],[156,520,.6,1.9],[256,318,.55,1.7],[256,408,.55,1.7],[50,214,.55,1.8],[50,516,.55,1.8]]){const q=J(X,Y);G.cono(q[0],q[1],ra,h,y0);}
@@ -2513,13 +2533,12 @@ const ESC={
       /* bancas de hierro y madera, faroles */
       for(const [X,Y,ry] of [[289,298,-PI/2],[289,412,-PI/2],[112,262,PI/2],[112,462,PI/2]]){const q=J(X,Y);G.banca(q[0],q[1],ry,y0);}
       for(const [X,Y] of [[112,184],[112,540],[446,84],[340,546],[112,362],[700,355]]){const q=J(X,Y);G.farol(q[0],q[1],y0,0);}
-      for(const [x,z] of [[-43,-28],[43,-28],[-43,28],[43,28],[0,-28]])G.farol(x,z,.14,1);
-      /* cafés bajo sombrillas rojas en la orilla de la plaza */
-      for(let x=-36;x<=36;x+=6)G.sombrilla(x+(G.r()-.5)*.6,28.6,.14,'#b3212b',G.r()*.3);for(let z=-13;z<=23;z+=6)G.sombrilla(42.6,z,.14,'#b3212b',G.r()*.3);
+      for(const [x,z] of [[-49,6],[-26,-8],[-25,15],[4,20],[28,23]])G.farol(x,z,.14,1);
+      for(let x=-19;x<=30;x+=7)G.sombrilla(x,19+x*.17,.14,'#b3212b',G.r()*.3);
       G.fin();
       /* con la imagen 'plaza-de-la-paz' los edificios del contorno son un volumen con esa fachada; sin ella, la plaza la cierran casonas con las fachadas de la ciudad (ver arriba) */
       if(texArte('plaza-de-la-paz')){const fila=(x,z,ry,L)=>{const g2=new THREE.Group();g2.position.set(x,0,z);g2.rotation.y=ry;pz.add(g2);bx(g2,L,13,10,'#d7b48a',0,6.5,0);bx(g2,L+.4,.8,10.4,'#ede3d0',0,13.2,0);fachadaArte(g2,'plaza-de-la-paz',L,13,0,6.5,-5.1,PI,'#d7b48a');};
-        fila(0,38,PI,100);fila(-52,0,PI/2,70);fila(52,8,-PI/2,60);}});
+        for(const [x,z,u,v] of ladosPaz)fila((x+u)/2,(z+v)/2,Math.atan2(z-v,u-x)+(z<0?PI:0),Math.hypot(u-x,v-z));}});
     // Universidad de Guanajuato (según fotos de Jorge): escalinata recta de 20 m con pretiles y pináculos; cuerpo central de cantera en mosaico con frontón curvo; torre almenada a la derecha; ala blanca larga de 5 pisos a la derecha de la escalinata, con terraza de balaustradas en medio y cúpula al fondo
     this.univ=P(21.0186,-101.2563);pon(this.univ,u=>{u.rotation.y=.1;const esc=texArte('escalinata-universidad');
       const asp=k=>(window.ARTE_INFO&&ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1,cant='#d3cbbb',cantO='#b9b09e',blU='#f1eee6';
@@ -2657,7 +2676,7 @@ const ESC={
       for(const z of[-L/2-2,L/2-6,0])for(const sx of[-1,1]){{const yl=hl(sx*(W/2+2.2),z);cy(tu,.1,.14,4.2,'#1a1a1a',sx*(W/2+2.2),yl+2.1,z);sp(tu,.4,'#ffe7b0',sx*(W/2+2.2),yl+4.3,z);}}
       /* máscara: oculta el relieve dentro de la zanja (se dibuja antes que el terreno y solo escribe profundidad) */
       pre.forEach(o=>o.renderOrder=-2);const gmk=new THREE.PlaneGeometry(W-.1,L-4,1,nS);gmk.rotateX(-PI/2);gmk.translate(0,0,-1.9);{const pa=gmk.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);pa.setY(i,yBorde(x>0?1:-1,z)-.55);}}/* (8-dic) la tapa sigue el borde de los muros: no recorta el terreno de alrededor */const mk=new THREE.Mesh(gmk,new THREE.MeshBasicMaterial({colorWrite:false}));/* solo una tapa horizontal: no oculta lo que hay detrás al verla de lado */mk.renderOrder=-1;tu.add(mk);}
-    this.alhondiga=granero;pon(this.alhondiga,a=>{a.rotation.y=PI;bx(a,56,16,56,'#c7a97c',0,8);bx(a,58,2,58,'#9c8560',0,16.5);bx(a,36,1,36,'#6b5b44',0,17);if(texArte('fachada-alhondiga')){/* Alhóndiga de Granaditas con las imágenes de ChatGPT; al oeste, la explanada de concreto */
+    this.alhondiga=granero;pon(this.alhondiga,a=>{a.rotation.y=angAl;bx(a,56,16,56,'#c7a97c',0,8);bx(a,58,2,58,'#9c8560',0,16.5);bx(a,36,1,36,'#6b5b44',0,17);if(texArte('fachada-alhondiga')){/* Alhóndiga de Granaditas con las imágenes de ChatGPT; explanada al oeste */
         a.children.forEach(c=>c.visible=false);const ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||2.3,L=64,Hf=L/ap('fachada-alhondiga'),Hl=L/ap('lateral-alhondiga'),Hl2=L/ap('lateral2-alhondiga'),Hc=Math.min(Hf,Hl)*.86;
         const ar=texArte('alhondiga-arriba');bx(a,L-1.6,Hc,L-1.6,'#c2a57c',0,Hc/2-1,0);
         if(ar){const r=new THREE.Mesh(new THREE.PlaneGeometry(L-1.6,L-1.6),new THREE.MeshLambertMaterial({map:ar}));r.rotation.set(-PI/2,0,PI);r.position.set(0,Hc-.95,0);a.add(r);}
@@ -2665,7 +2684,7 @@ const ESC={
         fachadaArte(a,'lateral2-alhondiga',L,Hl2,L/2+.1,Hl2/2-1,0,-PI/2);
         fachadaArte(a,'lateral-alhondiga',L,Hl,-L/2-.1,Hl/2-1,0,PI/2);fachadaArte(a,'lateral-alhondiga',L,Hl,0,Hl/2-1,L/2+.1,0);
         const tp=texArte('plaza-alhondiga',1);if(tp){tp.repeat.set(4,7);}
-        const pz=new THREE.Mesh(new THREE.BoxGeometry(40,8,L+16),[M('#9a9184'),M('#9a9184'),tp?new THREE.MeshLambertMaterial({map:tp}):M('#b9b5ad'),M('#9a9184'),M('#9a9184'),M('#9a9184')]);pz.position.set(L/2+20.2,-4.6,0);a.add(pz);
+        losa(a,52,L,tp,1,1,-60,.18,0,'#b9b5ad',altDe(a,Hs));
       }else{foto(a,'alhondiga',56,17,0,8.5,-28.2,PI,'#c7a97c');foto(a,'alhondiga',56,17,28.2,8.5,0,-PI/2,'#c7a97c');}});
     // Monumento al Pípila: coloso de cantera rosa (28 m) con antorcha en alto y la losa a la espalda, sobre pedestal escalonado
     this.pipila=P(21.0154,-101.2557);pon(this.pipila,pp=>{pp.rotation.y=PI;const R='#b98d78',R2='#a77c68';
@@ -2730,7 +2749,8 @@ const ESC={
       const pon2=(x,z,e,y,jac)=>{if(enPaz(x,z,8)||Math.hypot(x-un[0],z-un[1])<56||!despejado(x,z))return;(jac?ja:la).push([x,y==null?Hs(x,z):y,z,e,r3()*6.2832,r3()]);};
       if(tLa){const b=this.basilica,cb=Math.cos(angB),sb=Math.sin(angB),B=(lx,lz)=>pon2(b[0]+lx*cb+lz*sb,b[1]-lx*sb+lz*cb,5.6+r3()*1.6);for(let lz=-16;lz<=31;lz+=9.4)for(const sx of[-1,1])B(sx*24.5,lz);for(const lx of[-14,0,14])B(lx,38);
         const t=this.teatro;for(let lz=-22;lz<=27;lz+=9.6)for(const sx of[-1,1])pon2(t[0]+sx*25,t[1]+lz,5.6+r3()*1.6);for(const lx of[-12,0,12])pon2(t[0]+lx,t[1]+37,5.6+r3()*1.4);
-        const al=this.alhondiga;for(let k=-30;k<=30;k+=10){pon2(al[0]+38.5,al[1]+k,5.4+r3()*1.8);pon2(al[0]+k,al[1]+38.5,5.4+r3()*1.8);pon2(al[0]+k,al[1]-38.5,5.4+r3()*1.8,null,k===0);}
+        for(let k=-30;k<=30;k+=10)for(const [x,z] of [[k,-38.5],[38.5,k],[k,38.5]])
+          pon2(...giro(granero,angAl,x,z),5.4+r3()*1.8,null,z===38.5&&k===0);
         const pi=this.pipila,yP=Hs(pi[0],pi[1])+.4;for(const [lx,lz] of [[-32,-20],[32,-20],[-34,10],[34,10],[-34,-5],[34,-5]])la.push([pi[0]-lx,yP,pi[1]-lz,5.2+r3()*1.6,r3()*6.2832,r3()]);
         /* avenida: un árbol cada ~26 m en cada banqueta, alternados; no frente a las bocas de los callejones, ni en el túnel, ni junto a la presa */
         const av=densa(aven,6.5),bocas=(cd.callejuelas||[]).filter(a=>a.ini&&a.ini.av||a.fin&&a.fin.av).map(a=>a.ini&&a.ini.av?a.q[0]:a.q[a.q.length-1]);
