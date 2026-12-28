@@ -405,7 +405,7 @@ function texLamina(cel){if(!window.ARTE||!ARTE['contenedores-lados'])return null
    oscurecida (lámina acanalada del mismo color), y los testeros un tramo del costado */
 function vczContenedores(g,patios,q){const t=texContenedores();if(!t)return 0;const L=12.2,A=2.6,sepL=12.5,sepA=2.78,r=rnd(2025),lista=[];
   for(const [x0,z0,x1,z1,salta] of patios){const nb=Math.floor((x1-x0+15)/(7*sepL+15)),nf=Math.floor((z1-z0+13.5)/(6*sepA+13.5));
-    for(let b=0;b<nb;b++)for(let f=0;f<nf;f++){if(salta&&((b+f)%salta===salta-1))continue;if(!q&&(f&1))continue;const bx0=x0+b*(7*sepL+15),bz0=z0+f*(6*sepA+13.5);let hmax=0;
+    for(let b=0;b<nb;b++)for(let f=0;f<nf;f++){if(x0===-2900&&b===5&&(f===4||f===5))continue;if(salta&&((b+f)%salta===salta-1))continue;if(!q&&(f&1))continue;const bx0=x0+b*(7*sepL+15),bz0=z0+f*(6*sepA+13.5);let hmax=0;
       for(let i=0;i<7;i++){let col=Math.floor(r()*8),alt=1+Math.floor(r()*4);for(let k=0;k<6;k++){if(r()<.35)alt=Math.max(0,Math.min(4,alt+(r()<.5?-1:1)));if(r()<.1)alt=0;const n=alt;hmax=Math.max(hmax,n);
           for(let y=0;y<n;y++){if(r()<.45)col=Math.floor(r()*8);lista.push([bx0+i*sepL+L/2+(r()-.5)*.12,VCZ.QY+A/2+y*A,bz0+k*sepA+A/2+(r()-.5)*.06,col]);}}}
       if(hmax)obst(bx0+7*sepL/2,bz0+3*sepA,7*sepL,6*sepA,0,VCZ.QY+hmax*A);}}
@@ -466,6 +466,91 @@ function gruaMuelle(cr,indice){
   for(const [col,ls] of piezas)malla(cr,fundeGeos(ls),M(col));
 }
 
+function vczRedada(g,E){
+  // Patio occidental, dos filas libres. Coordenadas locales en metros.
+  const X=-2344,Z=-1191,Y=VCZ.QY+.04,root=new THREE.Group();
+  root.name='Veracruz - operativo de decomiso';root.position.set(X,Y,Z);g.add(root);E.decomiso=[X,Z];
+  const grupos=[[],[],[],[],[]],obj=new THREE.Object3D(),negro=0x151c27,azul=0x233859,blanco=0xf4f3e9,oro=0xffbd32;
+  let base=new THREE.Matrix4();
+  function sitio(x,z,a=0){base.makeRotationY(a).setPosition(x,0,z);}
+  function pieza(c,x,y,z,w,h,d,a=0,t=0,r=0){
+    obj.position.set(x,y,z);obj.rotation.set(0,a,r);obj.scale.set(w,h,d);obj.updateMatrix();
+    grupos[t].push([new THREE.Matrix4().multiplyMatrices(base,obj.matrix),new THREE.Color(c).convertSRGBToLinear()]);
+  }
+  function limite(x,z,w,d,a,h){obst(X+x,Z+z,w,d,a,Y+h);}
+  pieza(0x767674,0,-.02,0,78,.06,49);
+  for(const i of [-1,1]){
+    pieza(oro,i*16,.02,0,.14,.015,36);pieza(oro,0,.02,i*18,32,.015,.14);
+    for(let j=-36;j<=36;j+=4)pieza(blanco,j,.02,i*22,2,.015,.14);
+  }
+  for(const [x,c] of [[-5,0xb7442c],[5,0x386398]]){
+    sitio(x,-11);
+    pieza(0x463c34,0,.11,0,2.5,.2,12);
+    pieza(c,0,2.55,0,2.54,.12,12);pieza(c,0,1.3,-5.94,2.5,2.6,.12);
+    for(const i of [-1,1]){
+      pieza(c,i*1.19,1.3,0,.12,2.6,12);
+      for(let j=-5.8;j<6;j+=.38)pieza(c,i*1.27,1.3,j,.07,2.55,.14);
+      pieza(c,i*1.76,1.32,6.32,1.22,2.5,.1,-i*.55);
+      pieza(blanco,i*1.76,1.32,6.39,.055,2.35,.055);
+    }
+    limite(x,-11,2.6,12,0,2.62);
+  }
+  for(const x of [-5,0,5])for(const z of [-2,2,6]){
+    sitio(x,z);pieza(0x976336,0,.11,0,3.1,.2,2.3);
+    const n=2+Math.abs(x+z)%3;
+    for(let k=0;k<n;k++)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      const y=.38+k*.36;
+      pieza((i+j+k)%2?0xd6b486:0xf4d6a2,i,y,j*.72,.96,.34,.68);
+      if(k===n-1)pieza(0x865930,i,y+.005,j*.72,.12,.35,.69);
+    }
+    limite(x,z,3.1,2.3,0,.21+n*.36);
+  }
+  function ruedas(){
+    for(const i of [-1,1])for(const j of [-1,1]){
+      pieza(negro,i*.93,.4,j*1.48,.39,.39,.29,0,1);
+      pieza(0xaeb4bc,i*1.09,.4,j*1.48,.19,.19,.05,0,1);
+    }
+  }
+  for(const [x,z,a] of [[12,-11,1.57],[12,3,1.24],[6,14,-1.12]]){
+    sitio(x,z,a);ruedas();
+    pieza(azul,0,.78,0,1.98,.76,4.9);pieza(blanco,0,1,0,2,.32,2.8);
+    pieza(negro,0,1.41,-.18,1.82,.55,2.81);pieza(blanco,0,1.72,-.18,1.87,.1,2.67);
+    for(const i of [-1,1]){
+      pieza(azul,i*.92,1.41,0,.06,.56,.13);
+      pieza(blanco,i*.69,.88,2.46,.45,.2,.04);
+      pieza(i<0?0xff1535:0x158aff,i*.37,1.9,0,.73,.24,.36,0,i<0?3:4);
+    }
+    limite(x,z,2.2,5,a,2.02);
+  }
+  sitio(-11,4,1.57);ruedas();
+  pieza(0xf88712,0,.76,0,2,.85,3.8);pieza(negro,0,1.48,0,1,.65,1);
+  pieza(oro,0,2.62,0,2,.15,2.6);
+  for(const i of [-1,1]){
+    for(const j of [-1,1])pieza(negro,i*.86,1.9,j*1.2,.11,1.52,.11);
+    pieza(negro,i*.65,1.65,2,.18,3.3,.2);pieza(negro,i*.65,.24,2.86,.18,.12,1.8);
+  }
+  limite(-11,4,2.2,4.2,1.57,3.3);
+  for(const [x,z,a,v] of [[-9,-6,1,1],[-8,-2,1.5,0],[0,-7,0,0],[8,-5,-1,0],[9,1,-1,1],[8,8,-2,0],[-6,10,2,0],[-2,10,3,1],[2,11,3,0],[-13,12,2,0]]){
+    sitio(x,z,a);
+    for(const i of [-1,1]){
+      pieza(negro,i*.135,.42,i*.09,.21,.82,.24);
+      pieza(azul,i*.31,1.12,.08,.15,.59,.19,0,0,i*.19);
+    }
+    pieza(v?0xe3fa38:azul,0,1.13,0,.49,.71,.32);
+    pieza(blanco,0,1.28,-.165,.33,.09,.02);
+    pieza(0xaf7452,0,1.61,0,.29,.32,.28);pieza(negro,0,1.79,.04,.36,.13,.41);
+  }
+  grupos.forEach((lista,t)=>{
+    if(!lista.length)return;
+    const geo=t===1?new THREE.CylinderGeometry(1,1,1,12).rotateZ(Math.PI/2):new THREE.BoxGeometry();
+    const mat=t>=3?new THREE.MeshBasicMaterial():new THREE.MeshLambertMaterial();
+    const m=new THREE.InstancedMesh(geo,mat,lista.length);
+    lista.forEach(([p,c],i)=>{m.setMatrixAt(i,p);m.setColorAt(i,c);});
+    if(t>=3)m.onBeforeRender=()=>mat.color.setScalar((Math.floor(performance.now()/230)%2===t-3)?1:.14);
+    root.add(m);
+  });
+}
+
 function vczPuerto(g,E,Hs,q,pxl){const QY=VCZ.QY,FON=-7;
   for(const [x0,z0,x1,z1] of VCZ.R)cajaMuelle(g,x1-x0,QY-FON,z1-z0,(x0+x1)/2,QY,(z0+z1)/2,0);
   for(const [ax,az,bx_,bz,w] of VCZ.ESP){const dx=bx_-ax,dz=bz-az;cajaMuelle(g,Math.hypot(dx,dz),QY-FON,w,(ax+bx_)/2,QY,(az+bz)/2,Math.atan2(-dz,dx));
@@ -481,9 +566,8 @@ function vczPuerto(g,E,Hs,q,pxl){const QY=VCZ.QY,FON=-7;
   /* patios de contenedores */
   const patios=[[-2900,-1335,-1765,-1050,0],[-900,-1062,85,-728,0],[-1500,-1262,-1075,-1160,0]];
   E.contenedores=vczContenedores(g,patios,q);
-  if(!E.contenedores){const cc2=['#c0392b','#2e86c1','#27ae60','#f39c12','#7f8c8d','#8e44ad'],cn=q?900:400,ic=new THREE.InstancedMesh(new THREE.BoxGeometry(12.2,2.6,2.45),M('#ffffff'),cn),m4=new THREE.Matrix4(),col=new THREE.Color();for(let i=0;i<cn;i++){const [x0,z0,x1,z1]=patios[i%2];m4.makeTranslation(x0+((i*37)%Math.floor((x1-x0)/13))*13,QY+1.3+2.6*((i*13)%3),z0+((i*7)%Math.floor((z1-z0)/3))*3);ic.setMatrixAt(i,m4);ic.setColorAt(i,col.set(cc2[(i*7)%6]).convertSRGBToLinear());}g.add(ic);}
-  /* zona de revisión de un decomiso (imagen de Jorge): plana, a nivel del muelle */
-  if(texArte('patio-contenedores-decomiso')){const t=texArte('patio-contenedores-decomiso'),gp=new THREE.PlaneGeometry(62,62);gp.rotateX(-PI/2);const m=new THREE.Mesh(gp,new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.position.set(-3085,QY+.06,-1190);m.renderOrder=1;g.add(m);}
+  if(!E.contenedores){const cc2=['#c0392b','#2e86c1','#27ae60','#f39c12','#7f8c8d','#8e44ad'],cn=q?900:400,ic=new THREE.InstancedMesh(new THREE.BoxGeometry(12.2,2.6,2.45),M('#ffffff'),cn),m4=new THREE.Matrix4(),col=new THREE.Color();for(let i=0;i<cn;i++){const [x0,z0,x1,z1]=patios[i%2];m4.makeTranslation(x0+((i*37)%Math.floor((x1-x0)/13))*13,QY+1.3+2.6*((i*13)%3),z0+((i*7)%Math.floor((z1-z0)/3))*3);if(Math.abs(m4.elements[12]+2344)<46&&Math.abs(m4.elements[14]+1191)<26)m4.elements[12]-=104;ic.setMatrixAt(i,m4);ic.setColorAt(i,col.set(cc2[(i*7)%6]).convertSRGBToLinear());}g.add(ic);}
+  vczRedada(g,E);
   /* bodegas: nave a dos aguas; el frente y el fondo llevan la imagen 'bodega-puerto' (su silueta da el hastial), muros y techo de lámina acanalada */
   {const tF=texArte('bodega-puerto'),tM=texLamina(3),tT=texLamina(5),as=(ARTE_INFO.aspecto&&ARTE_INFO.aspecto['bodega-puerto'])||3.27,W=46,H=W/as,He=H*.77,D=72,QF=[],QM=[],QT=[];
     for(const [x,z,ry] of[[-3160,-790,0],[-3060,-790,0],[-2930,-790,0],[-2830,-790,0],[-2660,-790,0],[-2560,-790,0],[-2440,-790,0],[-745,-1395,PI/2],[-600,-1395,PI/2],[-420,-1395,PI/2],[-275,-1395,PI/2],[-95,-1395,PI/2],[50,-1395,PI/2],[-250,-618,PI/2],[-60,-618,PI/2]]){
@@ -2268,6 +2352,71 @@ function monumentoPaz(p,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);p
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])bx(g,dx?.05:.95,.9,dz?.05:.95,br,dx*.87,1.4,dz*.87);
   const tc=texCantera();if(tc){const mc={};g.children.forEach(o=>{if(o.isMesh&&(o.material===M(ca)||o.material===M(cr))){const k=o.material===M(ca)?ca:cr;o.material=mc[k]||(mc[k]=new THREE.MeshLambertMaterial({map:tc,color:C(k===ca?'#efe6da':'#ffe9df')}));}});}
   return g;}
+// Secciones tomadas de los dos recortes ortográficos de arte.js/arte2.js.
+// Cada fila contiene x, bordes de la vista superior, regala y quilla del perfil.
+function modeloPanga(L){
+  const grupo=new THREE.Group(),esc=L/1024;
+  const cortes=[[100,64,244,158,256],[150,58,251,151,288],[250,49,260,152,289],
+    [350,43,265,152,289],[450,40,268,152,289],[550,39,267,150,289],
+    [650,41,264,146,288],[750,48,253,140,287],[800,54,243,136,285],
+    [850,64,231,131,283],[900,80,212,125,266],[950,103,187,120,210],
+    [985,126,164,114,166],[1004,145,145,111,136]];
+  const perfil=texArte('panga'),cenit=texArte('panga-cenital');
+  const filas=cortes.map(([x,a,b,y,k])=>{
+    const X=(x-512)*esc,w=(b-a)*esc/2,h=(238-y)*esc,f=(238-k)*esc;
+    return [-1,1].map(sign=>{
+      const v=sign<0?a:b;
+      return [[X,f,sign*w*.67,x,k],[X,h-.24,sign*w*.98,x,y+46],[X,h,sign*w,x,y+34],
+        [X,h,sign*w,x,v],[X,h-.05,sign*w*.91,x,v-sign*w*.09/esc],
+        [X,h-.32*w,sign*w*.77,x,v-sign*w*.23/esc]];
+    });
+  });
+  // Dos superficies continuas comparten los vértices de la borda.
+  function malla(map,alto,color,dibujar){
+    const p=[],uv=[],idx=[];
+    dibujar((...q)=>{
+      const n=p.length/3;
+      for(const [x,y,z,u,v] of q){p.push(x,y,z);uv.push(u/1024,1-v/alto);}
+      idx.push(n,n+1,n+2,n,n+2,n+3);
+    });
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    grupo.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map,color:map?0xffffff:color})));
+  }
+  malla(perfil,315,0xece8dc,quad=>{
+    for(let i=1;i<filas.length;i++){
+      const a=filas[i-1],b=filas[i];
+      for(const l of [0,1])for(let j=0;j<2;j++)quad(a[l][j],b[l][j],b[l][j+1],a[l][j+1]);
+      quad(a[0][0],a[1][0],b[1][0],b[0][0]);
+    }
+    const [a,b]=filas[0];
+    const popa=(p,u)=>[p[0],p[1],p[2],u,p[4]];
+    for(let j=0;j<2;j++)quad(popa(a[j],350),popa(b[j],540),popa(b[j+1],540),popa(a[j+1],350));
+  });
+  malla(cenit,270,0x95afbb,quad=>{
+    for(let i=1;i<filas.length;i++){
+      const a=filas[i-1],b=filas[i];
+      for(const l of [0,1])for(let j=3;j<5;j++)quad(a[l][j],b[l][j],b[l][j+1],a[l][j+1]);
+      quad(a[0][5],b[0][5],b[1][5],a[1][5]);
+    }
+    const [a,b]=filas[0];
+    for(let j=3;j<5;j++)quad(a[j],a[j+1],b[j+1],b[j]);
+  });
+  const motor=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),M('#354151'));
+  motor.scale.set(.48,.38,.34);motor.position.set(-4.51,1.02,0);grupo.add(motor);
+  bx(grupo,.35,1.15,.32,'#303842',-4.52,.29,0);
+  bx(grupo,.65,.19,.25,'#242f3a',-4.18,.72,0);
+  cy(grupo,.022,.025,1.58,'#e2dfda',-3.88,1.52,-.63,0,0,.08);
+  return grupo;
+}
+// Los buques y las pangas comparten el plano del mar, independientemente del fondo.
+function embarcacion(g,x,z,ry){
+  const b=new THREE.Group();
+  b.position.set(x,0,z);b.rotation.y=ry;g.add(b);
+  return b;
+}
 const ESC={
  guanajuato:{nombre:'Guanajuato capital',lugar:'Cañada de Guanajuato, 2,000 m sobre el nivel del mar',desc:'Relieve real de la sierra. La ciudad llena la cañada con casas de colores; la Basílica, la Universidad, el Teatro Juárez, la Alhóndiga, el Pípila sobre el cerro y el Cristo Rey del Cubilete al oeste. A esta altura el aire es menos denso: los aviones suben peor.',
   centro:[21.0170,-101.2560],base:1800,mar:false,
@@ -2285,8 +2434,11 @@ const ESC={
     libre.push([...P(21.0163,-101.2576),30]);/* entrada del túnel del Callejón del Beso */
     /* huellas completas de los hitos que se salen de su círculo: [x, z, giro, ancho, fondo] */
     const giro=(p,ry,lx,lz)=>[p[0]+lx*Math.cos(ry)+lz*Math.sin(ry),p[1]-lx*Math.sin(ry)+lz*Math.cos(ry)],rects=[];
+    const plaza=P(21.0172,-101.2570),granero=P(21.0189,-101.2593),iglesia=P(21.0177,-101.2566);
+    // El extremo -X del jardín mira a la Alhóndiga y la fachada -Z al monumento.
+    const angPaz=Math.atan2(granero[1]-plaza[1],plaza[0]-granero[0]),estatua=giro(plaza,angPaz,(36-384)*46/768,(360-298)*46/768),angB=Math.atan2(iglesia[0]-estatua[0],iglesia[1]-estatua[1]);
     {const pz=P(21.0172,-101.2570),un=P(21.0186,-101.2563),al=P(21.0189,-101.2593),pi=P(21.0154,-101.2557),pr=P(21.0105,-101.2420);
-      rects.push([...giro(pz,.15,0,4),.15,120,92],[...giro(un,.1,3,-19.5),.1,40,93],[...giro(un,.1,62,2),.1,104,50]/* huella en L: cuerpo de cantera con escalinata, y ala blanca */,[al[0]+52,al[1],0,44,84],[pi[0],pi[1]-10,0,86,72],...PR.rects);}
+      rects.push([...giro(pz,angPaz,0,4),angPaz,120,92],[...giro(un,.1,3,-19.5),.1,40,93],[...giro(un,.1,62,2),.1,104,50]/* huella en L: cuerpo de cantera con escalinata, y ala blanca */,[al[0]-52,al[1],0,44,84],[pi[0],pi[1]-10,0,86,72],...PR.rects);}
     /* avenida de asfalto por el fondo de la cañada (camino de menor altura, suavizado) */
     const aven=[];{let pz=null;for(let x=-3000;x<=2600;x+=30){let bz=0,bh=1e9;const z0=pz==null?-1700:pz-120,z1=pz==null?1500:pz+120;for(let z=z0;z<=z1;z+=10){const h=Hs(x,z);if(h<bh){bh=h;bz=z;}}aven.push([x,bz]);pz=bz;}
       for(let k=0;k<4;k++)for(let i=1;i<aven.length-1;i++)aven[i][1]=(aven[i-1][1]+aven[i][1]*2+aven[i+1][1])/4;}
@@ -2297,7 +2449,7 @@ const ESC={
     const cjI=callejuelasGto(g,Hs,cd.callejuelas);this.cjs=cd.callejuelas;this.cjLod=cjI.act;delete cjI.act;
     /* casonas de dos a cuatro pisos que cierran la Plaza de la Paz por el sur, el poniente y el oriente, con las mismas fachadas de la ciudad (si no hay imagen 'plaza-de-la-paz') */
     if(!texArte('plaza-de-la-paz')){const pz=P(21.0172,-101.2570),r2=rnd(23);
-      const hil=(x0,z0,x1,z1,gir)=>{const Lh=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/Lh,uz=(z1-z0)/Lh;let t=0;while(t<Lh-4){let w=Math.min(Lh-t,8+r2()*5.5);if(Lh-t-w<5)w=Lh-t;const d=10+r2()*2.5,[x,z]=giro(pz,.15,x0+ux*(t+w/2),z0+uz*(t+w/2)),ry=.15+gir,u=r2(),n=u<.25?2:u<.8?3:4;
+      const hil=(x0,z0,x1,z1,gir)=>{const Lh=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/Lh,uz=(z1-z0)/Lh;let t=0;while(t<Lh-4){let w=Math.min(Lh-t,8+r2()*5.5);if(Lh-t-w<5)w=Lh-t;const d=10+r2()*2.5,[x,z]=giro(pz,angPaz,x0+ux*(t+w/2),z0+uz*(t+w/2)),ry=angPaz+gir,u=r2(),n=u<.25?2:u<.8?3:4;
           let lo=1e9,hi=-1e9;for(const [a,b] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){const h=Hs(x+Math.cos(ry)*a*w+Math.sin(ry)*b*d,z-Math.sin(ry)*a*w+Math.cos(ry)*b*d);lo=Math.min(lo,h);hi=Math.max(hi,h);}
           const pi=lo+(hi-lo)*.5;cd.casas.push([x,z,ry,w,d,lo-1.2,pi,pi+n*(3.5+r2()*.4)+.55,n,Math.hypot(x+80,z+50)]);t+=w-.05;}};
       hil(-50,38.5,50,38.5,0);hil(-52.5,-35,-52.5,32,-PI/2);hil(52.5,-22,52.5,32,PI/2);}
@@ -2314,7 +2466,7 @@ const ESC={
     const fachadaArte=(o,k,w,h,x,y,z,ry,base,foto2)=>{const t=texArte(k);if(t){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;o.add(m);return m;}return foto2?foto(o,foto2,w,h,x,y,z,ry,base):null;};
     const cant='#b9a88a',cantR='#c9998a',ocre='#d99a2e',blanco='#efebe2';
     // Basílica Colegiata de Nuestra Señora de Guanajuato (fachada barroca ocre, dos torres, cúpula)
-    this.basilica=P(21.0177,-101.2566);pon(this.basilica,b=>{b.rotation.y=.15;
+    this.basilica=iglesia;pon(this.basilica,b=>{b.rotation.y=angB;
       bx(b,22,20,48,ocre,0,10,4);bx(b,22.6,1.2,48.6,'#e9d4a6',0,20.4,4);bx(b,36,16,10,ocre,0,8,14);
       const tri=new THREE.Mesh(new THREE.CylinderGeometry(0,13,7,3,1),M(ocre));tri.rotation.set(0,PI/6,PI/2);tri.scale.set(1,1,.2);
       bx(b,24,30,3,ocre,0,15,-21);bx(b,10,16,1.2,cant,0,8,-22.7);bx(b,6,9,1.4,'#3b2a1d',0,4.5,-23);
@@ -2328,7 +2480,7 @@ const ESC={
         b.children.forEach(c=>c.visible=false);basilicaGto(b);
       }else{fachadaArte(b,'fachada-basilica',24,40,0,20,-22.6,PI,ocre,'basilica');fachadaArte(b,'lateral-basilica',48,20,11.1,10,4,PI/2,ocre);fachadaArte(b,'lateral-basilica',48,20,-11.1,10,4,-PI/2,ocre);}});
     // Plaza de la Paz: explanada frente a la Basílica, jardín con árboles, Monumento a la Paz y edificios alrededor
-    this.paz=P(21.0172,-101.2570);pon(this.paz,pz=>{pz.rotation.y=.15;const alt=altDe(pz,Hs);
+    this.paz=plaza;pon(this.paz,pz=>{pz.rotation.y=angPaz;const alt=altDe(pz,Hs);
       /* la plaza sigue la pendiente del relieve, como la real: empedrado, banqueta de cantera rosa alrededor del jardín y el jardín encima */
       losa(pz,90,60,texPropia('calle-empedrada')||texEmpedrado(),18,12,0,.14,0,'#a89a85',alt);
       /* el jardín sigue el trazo de la imagen aérea (768 px = 46 m; se recorta la franja de arriba, donde asoma un edificio): J convierte pixeles de la imagen a metros de la plaza */
@@ -2505,7 +2657,7 @@ const ESC={
       for(const z of[-L/2-2,L/2-6,0])for(const sx of[-1,1]){{const yl=hl(sx*(W/2+2.2),z);cy(tu,.1,.14,4.2,'#1a1a1a',sx*(W/2+2.2),yl+2.1,z);sp(tu,.4,'#ffe7b0',sx*(W/2+2.2),yl+4.3,z);}}
       /* máscara: oculta el relieve dentro de la zanja (se dibuja antes que el terreno y solo escribe profundidad) */
       pre.forEach(o=>o.renderOrder=-2);const gmk=new THREE.PlaneGeometry(W-.1,L-4,1,nS);gmk.rotateX(-PI/2);gmk.translate(0,0,-1.9);{const pa=gmk.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);pa.setY(i,yBorde(x>0?1:-1,z)-.55);}}/* (8-dic) la tapa sigue el borde de los muros: no recorta el terreno de alrededor */const mk=new THREE.Mesh(gmk,new THREE.MeshBasicMaterial({colorWrite:false}));/* solo una tapa horizontal: no oculta lo que hay detrás al verla de lado */mk.renderOrder=-1;tu.add(mk);}
-    this.alhondiga=P(21.0189,-101.2593);pon(this.alhondiga,a=>{bx(a,56,16,56,'#c7a97c',0,8);bx(a,58,2,58,'#9c8560',0,16.5);bx(a,36,1,36,'#6b5b44',0,17);if(texArte('fachada-alhondiga')){/* Alhóndiga de Granaditas con las imágenes de ChatGPT; al este, la explanada de concreto */
+    this.alhondiga=granero;pon(this.alhondiga,a=>{a.rotation.y=PI;bx(a,56,16,56,'#c7a97c',0,8);bx(a,58,2,58,'#9c8560',0,16.5);bx(a,36,1,36,'#6b5b44',0,17);if(texArte('fachada-alhondiga')){/* Alhóndiga de Granaditas con las imágenes de ChatGPT; al oeste, la explanada de concreto */
         a.children.forEach(c=>c.visible=false);const ap=k=>(ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||2.3,L=64,Hf=L/ap('fachada-alhondiga'),Hl=L/ap('lateral-alhondiga'),Hl2=L/ap('lateral2-alhondiga'),Hc=Math.min(Hf,Hl)*.86;
         const ar=texArte('alhondiga-arriba');bx(a,L-1.6,Hc,L-1.6,'#c2a57c',0,Hc/2-1,0);
         if(ar){const r=new THREE.Mesh(new THREE.PlaneGeometry(L-1.6,L-1.6),new THREE.MeshLambertMaterial({map:ar}));r.rotation.set(-PI/2,0,PI);r.position.set(0,Hc-.95,0);a.add(r);}
@@ -2573,12 +2725,12 @@ const ESC={
       plantasFijas(g,Hs,aP.filter(a=>a[5]<.62),texArteSinBlanco('arbol-almendro'),AP['arbol-almendro']||1.5,['#8fae7c','#c2d0a0'],q?this.sol:null);plantasFijas(g,Hs,aP.filter(a=>a[5]>=.62),texArte('arbol-huizache'),AP['arbol-huizache']||1.62,['#c9c7ae','#e2ddb4'],q?this.sol:null);}
     {/* (2a pasada) laureles de la India y jacarandas alrededor del Teatro, la Basílica (sin pisar la Plaza de la Paz), la Alhóndiga y el mirador del Pípila, y en las banquetas de la avenida */
       const AP=ARTE_INFO.aspecto||{},tLa=texArteSinBlanco('arbol-almendro'),tJa=texArteProc('arbol-huizache','jacaranda',pxJacaranda),r3=rnd(57),la=[],ja=[],pzP=P(21.0172,-101.2570),tun=P(21.0163,-101.2576),un=this.union;
-      const enPaz=(x,z,m)=>{const dx=x-pzP[0],dz=z-pzP[1],c=Math.cos(.15),s2=Math.sin(.15),lx=dx*c-dz*s2,lz=dx*s2+dz*c;return Math.abs(lx)<60+m&&Math.abs(lz-4)<46+m;};
+      const enPaz=(x,z,m)=>{const dx=x-pzP[0],dz=z-pzP[1],c=Math.cos(angPaz),s2=Math.sin(angPaz),lx=dx*c-dz*s2,lz=dx*s2+dz*c;return Math.abs(lx)<60+m&&Math.abs(lz-4)<46+m;};
       const despejado=(x,z)=>{for(const [a,b] of [[0,0],[2.2,0],[-2.2,0],[0,2.2],[0,-2.2]])if(obstAlto(x+a,z+b)>-1e8)return 0;return 1;};
       const pon2=(x,z,e,y,jac)=>{if(enPaz(x,z,8)||Math.hypot(x-un[0],z-un[1])<56||!despejado(x,z))return;(jac?ja:la).push([x,y==null?Hs(x,z):y,z,e,r3()*6.2832,r3()]);};
-      if(tLa){const b=this.basilica,cb=Math.cos(.15),sb=Math.sin(.15),B=(lx,lz)=>pon2(b[0]+lx*cb+lz*sb,b[1]-lx*sb+lz*cb,5.6+r3()*1.6);for(let lz=-16;lz<=31;lz+=9.4)for(const sx of[-1,1])B(sx*24.5,lz);for(const lx of[-14,0,14])B(lx,38);
+      if(tLa){const b=this.basilica,cb=Math.cos(angB),sb=Math.sin(angB),B=(lx,lz)=>pon2(b[0]+lx*cb+lz*sb,b[1]-lx*sb+lz*cb,5.6+r3()*1.6);for(let lz=-16;lz<=31;lz+=9.4)for(const sx of[-1,1])B(sx*24.5,lz);for(const lx of[-14,0,14])B(lx,38);
         const t=this.teatro;for(let lz=-22;lz<=27;lz+=9.6)for(const sx of[-1,1])pon2(t[0]+sx*25,t[1]+lz,5.6+r3()*1.6);for(const lx of[-12,0,12])pon2(t[0]+lx,t[1]+37,5.6+r3()*1.4);
-        const al=this.alhondiga;for(let k=-30;k<=30;k+=10){pon2(al[0]-38.5,al[1]+k,5.4+r3()*1.8);pon2(al[0]+k,al[1]+38.5,5.4+r3()*1.8);pon2(al[0]+k,al[1]-38.5,5.4+r3()*1.8,null,k===0);}
+        const al=this.alhondiga;for(let k=-30;k<=30;k+=10){pon2(al[0]+38.5,al[1]+k,5.4+r3()*1.8);pon2(al[0]+k,al[1]+38.5,5.4+r3()*1.8);pon2(al[0]+k,al[1]-38.5,5.4+r3()*1.8,null,k===0);}
         const pi=this.pipila,yP=Hs(pi[0],pi[1])+.4;for(const [lx,lz] of [[-32,-20],[32,-20],[-34,10],[34,10],[-34,-5],[34,-5]])la.push([pi[0]-lx,yP,pi[1]-lz,5.2+r3()*1.6,r3()*6.2832,r3()]);
         /* avenida: un árbol cada ~26 m en cada banqueta, alternados; no frente a las bocas de los callejones, ni en el túnel, ni junto a la presa */
         const av=densa(aven,6.5),bocas=(cd.callejuelas||[]).filter(a=>a.ini&&a.ini.av||a.fin&&a.fin.av).map(a=>a.ini&&a.ini.av?a.q[0]:a.q[a.q.length-1]);
@@ -2650,7 +2802,7 @@ const ESC={
     vczPuerto(g,this,Hs,q,pxl);const cc2=['#c0392b','#2e86c1','#27ae60','#f39c12','#7f8c8d','#8e44ad'];
     /* buques: imagen de costado en las dos bandas (la de babor en espejo, para que proa y puente queden del mismo lado se mire por donde se mire);
        el atracado lleva además la cubierta vista desde arriba (cenital-view-ship-containers), recortada al casco */
-    const buque=(x,z,ry,L,c,atracado)=>{const b=new THREE.Group();b.position.set(x,0,z);b.rotation.y=ry;g.add(b);if(texArte('barco-contenedores')){const hb=L/((ARTE_INFO.aspecto&&ARTE_INFO.aspecto['barco-contenedores'])||4),tc=texCubierta(),mb=tc?L/5.96/2:L*.07;/* todos los portacontenedores llevan la cubierta llena de contenedores vista desde arriba */
+    const buque=(x,z,ry,L,c,atracado)=>{const b=embarcacion(g,x,z,ry);if(texArte('barco-contenedores')){const hb=L/((ARTE_INFO.aspecto&&ARTE_INFO.aspecto['barco-contenedores'])||4),tc=texCubierta(),mb=tc?L/5.96/2:L*.07;/* todos los portacontenedores llevan la cubierta llena de contenedores vista desde arriba */
         for(const sx of[-1,1])cartaArte(b,'barco-contenedores',L,hb,sx*mb,hb/2-L*.04,0,PI/2,.2);
         // Casco cerrado, cubierta continua y carga solidaria al barco en movimiento.
         b.name='portacontenedores';
@@ -2748,7 +2900,13 @@ const ESC={
       const ap=k=>(window.ARTE_INFO&&ARTE_INFO.aspecto&&ARTE_INFO.aspecto[k])||1,bl='#f3f1ea',ox='#9b3b2b',W=60,D=44,FA=!!texArte('faro-fachada'),H=FA?23:16;
       if(FA){/* con la imagen completa (cuerpo y torre): volumen blanco, azotea, torre con la imagen de la torre en costados y espalda */
         const Hc=W/ap('faro-fachada'),tLat=texArte('faro-lateral'),tA=texArte('faro-arriba'),Hb=tLat?Hc*.327:H;
-        bx(fo,W,Hb,D,bl,0,Hb/2,0);cartaArte(fo,'faro-fachada',W,Hc,0,Hc/2,D/2+.3,0,.2);
+        bx(fo,W,Hb,D,bl,0,Hb/2,0);// Recortar las puntas impresas para que las cuatro caras compartan la linterna.
+        const cima=Hc*.775;
+        function panel(k,w,h,x,z,ry){
+          const m=cartaArte(fo,k,w,h,x,cima-h/2,z,ry,.2),uv=m.geometry.attributes.uv;
+          for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*(k==='faro-fachada' ? .775 : .65));
+        }
+        panel('faro-fachada',W,cima,0,D/2+.3,0);
         if(tLat){/* costados y espalda con faro-lateral a la misma escala que la fachada: torreón, vanos centrales (los que caben) y torreón */
           const Hl=Hc*.43,un=Hl*ap('faro-lateral'),tp=.172,vano=.0945,mL=new THREE.MeshLambertMaterial({map:tLat,transparent:true,alphaTest:.5,side:THREE.DoubleSide,emissive:new THREE.Color('#ffffff'),emissiveMap:tLat,emissiveIntensity:.2});
           const muro=(len,x,z,ry)=>{const nv=cl(Math.round((len/un-2*tp)/vano),1,6),uc=nv&1?.4965:.5438,k=len/(2*tp+nv*vano),mg=new THREE.Group();mg.position.set(x,0,z);mg.rotation.y=ry;fo.add(mg);let s=-len/2;
@@ -2761,9 +2919,21 @@ const ESC={
           for(let f=0;f<3;f++)for(let x=-D/2+4;x<=D/2-4;x+=5)for(const sx of[-1,1])bx(fo,.3,3,1.8,'#2b3a44',sx*(W/2+.05),3.5+f*6.5,x);
           for(let f=0;f<3;f++)for(let x=-W/2+4;x<=W/2-4;x+=5)bx(fo,1.8,3,.3,'#2b3a44',x,3.5+f*6.5,-D/2-.05);}
         if(tA){const r=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshLambertMaterial({map:tA}));r.rotation.x=-PI/2;r.position.set(0,Hb+.05,0);fo.add(r);}
-        const wt=11,zt=D/2+.1-wt/2,ytop=Hc*.8;bx(fo,wt-.4,ytop,wt-.4,bl,0,ytop/2,zt);
-        if(texArte('faro-torre')){const ht=Hc*.6,wc=ht*ap('faro-torre');for(const [x,z,ry] of[[wt/2,zt,PI/2],[-wt/2,zt,-PI/2],[0,zt-wt/2,PI]])cartaArte(fo,'faro-torre',wc,ht,x,Hc-ht/2-Hc*.015,z,ry,.2);}
-        else{cy(fo,2.6,2.6,5,'#f7f7f2',0,ytop+2.5,zt,0,0,0,16);const cu=new THREE.Mesh(new THREE.SphereGeometry(2.8,16,8,0,PI*2,0,PI/2),M('#f7f7f2'));cu.position.set(0,ytop+5,zt);fo.add(cu);}
+        const wt=10.3,zt=D/2+.3-wt/2;
+        bx(fo,wt-.12,cima,wt-.12,bl,0,cima/2,zt);
+        if(texArte('faro-torre'))for(let i=1;i<=3;i++){
+          const a=i*PI/2;
+          panel('faro-torre',wt/.76,cima-Hb,Math.sin(a)*wt/2,zt+Math.cos(a)*wt/2,a);
+        }
+        bx(fo,12,1,12,bl,0,cima,zt);
+        const tramo=(y,h,r0,r1,col)=>cy(fo,r1,r0,h,col,0,cima+y+h/2,zt,0,0,0,24);
+        tramo(.5,3,5,3.2,bl);
+        tramo(3.5,.55,3.8,3.8,ox);
+        tramo(4.05,4,2.65,2.65,'#426576');
+        for(let i=0;i<12;i++)cy(fo,.13,.13,4,bl,2.65*Math.sin(i*PI/6),cima+6.05,zt+2.65*Math.cos(i*PI/6));
+        tramo(8.05,.55,3.4,3.4,bl);
+        tramo(8.6,3.5,3.35,.35,ox);
+        tramo(12.1,3.1,.35,.08,'#534b44');
         bx(fo,W+20,.4,22,'#c9c1b2',0,.2,D/2+13);bx(fo,W-6,.5,12,'#4f8a3c',0,.25,D/2+14);}
       else{
       const carta=(k,w,h,x,y,z,ry)=>{const t=texArte(k);if(!t)return null;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;fo.add(m);return m;};
@@ -3054,26 +3224,49 @@ const ESC={
     const zona=(cx,cz,Rr,filtro,n)=>{let A=null;for(let i=0;i<5000&&!A;i++){const a=R0()*6.2832,d=Math.sqrt(R0())*Rr,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(Hs(x,z)<-2.5&&(!filtro||filtro(x,z))&&cerca(x,z,120,700))A=[x,z];}
       if(!A)return;for(let i=0,c=0;i<400&&c<n;i++){const x=A[0]+(R0()*2-1)*(n>3?450:200),z=A[1]+(R0()*2-1)*(n>3?450:200);if(Hs(x,z)>-2||pos.some(p=>Math.hypot(x-p.x,z-p.z)<75))continue;pos.push({x,z,ry:R0()*6.2832,v:R0()<.5?3+R0()*4:0});c++;}};
     const I0=this.inicio,pc=geo('baja',24.07,-111.0);
+    // Buscar agua navegable en dirección al mar, conservando grupos fondeados.
+    const fondear=([cx,cz],dx,dz)=>{
+      for(let d=350;d<=6000;d+=100){
+        const x=cx+d*dx,z=cz+d*dz;
+        if(Math.abs(x)>44500||Math.abs(z)>44500)break;
+        if([[0,0],[230,0],[-230,0],[0,230],[0,-230]].some(([a,b])=>Hs(x+a,z+b)>-2))continue;
+        for(const [a,b,ry] of [[0,0,.4],[-105,70,1.2],[95,115,-.3],[135,-95,2.4]]){
+          if(Hs(x+a,z+b)<-1.5)pos.push({x:x+a,z:z+b,ry,v:0});
+        }
+        return [x,z];
+      }
+    };
+    this.pangasConejo=fondear(this.conejo,-.71,.71);
+    const isla=geo('baja',24.48,-110.34);
+    this.pangasBahia=fondear([(lp[0]+isla[0])/2,(lp[1]+isla[1])/2],-1,0);
     const costas=[[I0.x,I0.z,16000,(x,z)=>this.golfo(x,z)],[lp[0],lp[1],6000,null],[pc[0],pc[1],14000,(x,z)=>this.pacifico(x,z)]];
     costas.forEach(([x,z,r,f],i)=>{
       for(let j=0;j<(temporada&&i===zTemp?6:3);j++)
         zona(x,z,r,(a,b)=>(!f||f(a,b))&&!pos.some(p=>Math.hypot(p.x-a,p.z-b)<950),2+Math.floor(R0()*2));
     });
-    this.pangas=pos;const tL=texArte('panga'),tC=texArte('panga-cenital'),Lp=7.5,Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1),ims=[];
-    if(pos.length&&(tL||tC)){const pone=(gg,mat,y)=>{const im=new THREE.InstancedMesh(gg,mat,pos.length);im.userData.y=y;ims.push(im);im.frustumCulled=false;g.add(im);};
-      if(tL){const hp=Lp/(AP.panga||3.25),gl=geoCruz(Lp/hp,1);gl.scale(hp,hp,hp);pone(gl,matPlanta(tL,.4),-hp*.16);}
-      if(tC){const wp=Lp/(AP['panga-cenital']||3.79),gc=new THREE.PlaneGeometry(Lp,wp);gc.rotateX(-PI/2);pone(gc,new THREE.MeshLambertMaterial({map:tC,alphaTest:.4}),tL?.62:.3);}
+    this.pangas=pos;
+    const Lp=10,plantilla=modeloPanga(Lp);
+    for(const o of pos){
+      o.b=embarcacion(g,o.x,o.z,o.ry);
+      o.b.add(plantilla.clone());
+    }
+    if(pos.length){
       /* estela: franja blanca que se desvanece detrás de las que navegan */
       const cv=document.createElement('canvas');cv.width=64;cv.height=256;const cx2=cv.getContext('2d'),gd=cx2.createLinearGradient(0,0,0,256);gd.addColorStop(0,'rgba(255,255,255,.85)');gd.addColorStop(1,'rgba(255,255,255,0)');cx2.fillStyle=gd;
       cx2.beginPath();cx2.moveTo(26,0);cx2.lineTo(38,0);cx2.lineTo(64,256);cx2.lineTo(0,256);cx2.fill();const tE=new THREE.CanvasTexture(cv);
       const ge=new THREE.PlaneGeometry(30,6);ge.rotateX(-PI/2);ge.translate(-Lp/2-15,0,0);
       {const u=ge.attributes.uv;for(let i=0;i<u.count;i++){const a=u.getX(i),b=u.getY(i);u.setXY(i,b,a);}}
-      const movs=pos.filter(o=>o.v>0),imE=movs.length?new THREE.InstancedMesh(ge,new THREE.MeshBasicMaterial({map:tE,transparent:true,depthWrite:false,opacity:.8}),movs.length):null;if(imE){imE.frustumCulled=false;imE.renderOrder=2;g.add(imE);}
-      const pon=()=>{pos.forEach((o,i)=>{for(const im of ims){m4.compose(V.set(o.x,im.userData.y,o.z),Q.setFromAxisAngle(Y,o.ry),S);im.setMatrixAt(i,m4);}});movs.forEach((o,i)=>{m4.compose(V.set(o.x,.12,o.z),Q.setFromAxisAngle(Y,o.ry),S);imE.setMatrixAt(i,m4);});
-        for(const im of ims)im.instanceMatrix.needsUpdate=true;if(imE)imE.instanceMatrix.needsUpdate=true;};pon();
+      const movs=pos.filter(o=>o.v>0),espuma=new THREE.MeshBasicMaterial({map:tE,transparent:true,depthWrite:false,opacity:.8});
+      for(const o of movs){
+        const estela=new THREE.Mesh(ge,espuma);estela.position.y=.15;estela.renderOrder=3;o.b.add(estela);
+      }
       let tP=performance.now();const fA=this.frame;this.frame=c=>{fA&&fA(c);const now=performance.now(),dt=Math.min(.1,(now-tP)/1000);tP=now;if(!movs.length||!jugando||pausado)return;
-        for(const o of movs){const dx=Math.cos(o.ry),dz=-Math.sin(o.ry);if(Hs(o.x+dx*60,o.z+dz*60)>-1.8){o.ry+=PI*(.8+R0()*.4);continue;}o.x+=dx*o.v*dt;o.z+=dz*o.v*dt;o.ry+=(R0()-.5)*.02*dt;}pon();};}
-    else for(const o of pos){const b=new THREE.Group();b.position.set(o.x,0,o.z);b.rotation.y=o.ry;g.add(b);bx(b,7.5,.9,1.9,'#f2f2f2',0,.3);bx(b,1.2,.9,1,'#2e86c1',-3,.9,0);}},
+        for(const o of movs){const dx=Math.cos(o.ry),dz=-Math.sin(o.ry);if(Hs(o.x+dx*60,o.z+dz*60)>-1.8){o.ry+=PI*(.8+R0()*.4);continue;}o.x+=dx*o.v*dt;o.z+=dz*o.v*dt;o.ry+=(R0()-.5)*.02*dt;
+          o.b.position.set(o.x,0,o.z);o.b.rotation.y=o.ry;
+        }
+      };
+    }
+  },
   objetivo:[{t:'Cruza la península: vuela al suroeste hasta el Pacífico',p:null,cruce:true}]}
 };
 function arboles(g,Hs,n,ok,col,s,r){return;const geo=new THREE.ConeGeometry(1,2.5,5);geo.translate(0,1.25,0);const im=new THREE.InstancedMesh(geo,M(col),n),m4=new THREE.Matrix4(),a=ESC_ACT.area;let k=0;for(let i=0;i<n*8&&k<n;i++){const x=a.x0+r()*a.size,z=a.z0+r()*a.size,h=Hs(x,z);if(!ok(x,z,h))continue;const e=s*(.6+r());m4.makeScale(e,e*1.4,e).setPosition(x,h-1,z);im.setMatrixAt(k++,m4);}im.count=k;g.add(im);}
@@ -3180,7 +3373,10 @@ function matTerreno(sat){const m=new THREE.MeshLambertMaterial({map:sat}),E=ESC_
   vec3 sa=diffuseColor.rgb+.004;float rg=sa.r/sa.g,bg=sa.b/sa.g,wa=cm*max(max(1.-smoothstep(.18,.3,rg),smoothstep(1.1,1.25,bg)*(1.-smoothstep(.7,.85,rg))),(1.-smoothstep(.3,.4,rg))*smoothstep(.6,.75,bg)*(1.-smoothstep(.05,.08,dot(sa,L))));
   vec3 ar=aLin(mix(texture2D(tPl,vec2(.77+.21*abs(fract(qp.x)*2.-1.),abs(fract(qp.y)*2.-1.))).rgb,texture2D(tPl,vec2(.77+.21*abs(fract(qp.y*4.17+.3)*2.-1.),abs(fract(qp.x*.24+.6)*2.-1.))).rgb,.5));ar=mix(ar,vec3(.78,.66,.47),smoothstep(250.,1500.,fogDepth));
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*clamp(ar/vec3(.78,.66,.47),.75,1.25),ar,.4),wp*.9);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(ar*mix(.55,.8,smoothstep(.2,1.6,vPm.y)),vec3(.3,.25,.19)*(.8+.4*c2),smoothstep(3.,8.,vPm.y)),wa);}
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(ar*mix(.55,.8,smoothstep(.2,1.6,vPm.y)),vec3(.3,.25,.19)*(.8+.4*c2),smoothstep(3.,8.,vPm.y)),wa);
+  float borde=smoothstep(.35,.75,texture2D(tPf,((vPm.xz-areaT.xy)/areaT.z+.5)/areaT.w).b)
+              *(1.-smoothstep(.4,3.5,vPm.y))*smoothstep(.85,.98,vNm.y);
+  diffuseColor.rgb=mix(diffuseColor.rgb,ar*mix(.62,.9,smoothstep(-1.,1.8,vPm.y)),borde);}
  #endif
 
  #ifdef T_CIUDAD
@@ -3388,7 +3584,28 @@ function construirMundo(id){if(mundo){scene.remove(mundo);mundo.traverse(o=>{if(
   if(!T.h){const b=atob(T.datos),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a16=new Int16Array(u.buffer),N0=T.n+1;T.h=new Float32Array(a16.length);
     for(let k=0;k<a16.length;k++)T.h[k]=a16[k]/2;limpiaRelieve(T.h,N0,E.mar,T.aguaSat,(E.aplana||[]).map(([la,lo,r,h])=>{const c=T.size/T.n,px=(lo-E.centro[1])*D2R*R_T*Math.cos(E.centro[0]*D2R),pz=-(la-E.centro[0])*D2R*R_T;return[(px+T.size/2)/c,(pz+T.size/2)/c,r/c,h];}));if(E.relieve)E.relieve(T.h,N0,T.size/T.n);
     for(let j=0;j<N0;j++)for(let i=0;i<N0;i++){const k=j*N0+i;let h=T.h[k];if(E.mar){h=Math.max(h,-300);if(h<=.6)h=Math.min(h-3,-3);}T.h[k]=h;/* (5-dic, Jorge) sin bajar a la base en la orilla: el relieve sigue en la falda lejana */}}
-  const pas=q?1:2,N=T.n/pas,st=T.size/N,N0=T.n+1,H=new Float32Array((N+1)*(N+1));for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)H[j*(N+1)+i]=T.h[j*pas*N0+i*pas];
+  const pas=id==='baja'?(q ? .5 : 1):(q?1:2),N=T.n/pas,st=T.size/N,N0=T.n+1,H=new Float32Array((N+1)*(N+1));
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+    const x=i*pas,z=j*pas,k=Math.floor(z)*N0+Math.floor(x),u=x%1,v=z%1;
+    const fila=p=>u?(T.h[p]+T.h[p+1])*.5:T.h[p];
+    H[j*(N+1)+i]=v?(fila(k)+fila(k+N0))*.5:fila(k);
+  }
+  if(id==='baja'){
+    // Redondear el cruce con el nivel del mar sin desplazar los caminos en altura.
+    const w=N+1;
+    for(let p=0;p<(q?3:1);p++){
+      const src=H.slice();
+      for(let j=1;j<N;j++)for(let i=1;i<N;i++){
+        const k=j*w+i,h=src[k];if(h>6||h< -6)continue;
+        let suma=0,min=h,max=h;
+        for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+          const t=src[k+a*w+b];min=Math.min(min,t);max=Math.max(max,t);
+          suma+=cl(t,-4,4)*(a?1:2)*(b?1:2);
+        }
+        if(min<0&&max>0)H[k]=h+(suma/16-cl(h,-4,4))*.72;
+      }
+    }
+  }
   E.area={x0:-T.size/2,z0:-T.size/2,size:T.size};const a=E.area;suelo={n:N,step:st,x0:a.x0,z0:a.z0,h:H};if(E.mar)texProfundidad();
   const geo=new THREE.PlaneGeometry(a.size,a.size,N,N),pos=geo.attributes.position;
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i;pos.setXYZ(k,a.x0+i*st,H[k],a.z0+j*st);}geo.computeVertexNormals();
@@ -3956,7 +4173,7 @@ function sonido(t){if(!au)return;const on=$('#optSon').checked&&jugando&&!pausad
 /* brillo y reflejos de lente cuando la cámara mira hacia el sol; se apaga si el relieve lo tapa */
 const dV=new THREE.Vector3(),dF=new THREE.Vector3();let dOcl=1,dT=0;
 /* ============ MAPA DE NAVEGACIÓN (esquina inferior derecha): foto satelital, carreteras, lugares, objetivo y el avión; norte arriba ============ */
-let mapaT=0,mapaZoom=1;const MAPA_NOM={univ:'Universidad',pipila:'Pípila',basilica:'Basílica',teatro:'Teatro Juárez',alhondiga:'Alhóndiga',presa:'Presa de la Olla',cristo:'Cristo Rey',faro:'Faro Carranza',ulua:'San Juan de Ulúa',parroquia:'Café de la Parroquia',asta:'Asta bandera',aeropuerto:'Aeropuerto',lapaz:'La Paz',conejo:'Punta Conejo'};
+let mapaT=0,mapaZoom=1;const MAPA_NOM={univ:'Universidad',pipila:'Pípila',basilica:'Basílica',teatro:'Teatro Juárez',alhondiga:'Alhóndiga',presa:'Presa de la Olla',cristo:'Cristo Rey',faro:'Faro Carranza',ulua:'San Juan de Ulúa',parroquia:'Café de la Parroquia',asta:'Asta bandera',aeropuerto:'Aeropuerto',lapaz:'La Paz',conejo:'Punta Conejo',pangasConejo:'Pangas',pangasBahia:'Pangas'};
 function mapa(dt){const cv=$('#mapa');if(!cv||!estado||!ESC_ACT)return;mapaT-=dt;if(mapaT>0)return;mapaT=.15;const c=cv.getContext('2d'),W=cv.width,Hc=cv.height,E=ESC_ACT,a=E.area,p=estado.pos;
   const R=[3000,8000,20000][mapaZoom],k=W/(2*R),X=x=>W/2+(x-p[0])*k,Z=z=>Hc/2+(z-p[2])*k;
   c.fillStyle=E.mar?'#1d5f7d':'#7d6c52';c.fillRect(0,0,W,Hc);
@@ -3969,7 +4186,7 @@ function mapa(dt){const cv=$('#mapa');if(!cv||!estado||!ESC_ACT)return;mapaT-=dt
   for(const kk in MAPA_NOM){const q=E[kk];if(!Array.isArray(q)||q.length<2)continue;let x=X(q[0]),z=Z(q[1]);const fuera=x<6||x>W-6||z<6||z>Hc-6;if(fuera&&kk!==obP)continue;
     if(fuera){x=Math.min(W-6,Math.max(6,x));z=Math.min(Hc-6,Math.max(6,z));}
     c.fillStyle=kk===obP?'#ff4a3d':'#ffffff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=2;c.beginPath();c.arc(x,z,kk===obP?4.5:3,0,7);c.fill();c.stroke();
-    if(!fuera){c.strokeText(MAPA_NOM[kk],x+6,z);c.fillText(MAPA_NOM[kk],x+6,z);}}
+    if(!fuera){if(kk==='pangasConejo')z+=16;c.strokeText(MAPA_NOM[kk],x+6,z);c.fillText(MAPA_NOM[kk],x+6,z);}}
   /* avión */
   const q=new THREE.Quaternion(...estado.q),f=new THREE.Vector3(0,0,-1).applyQuaternion(q),ang=Math.atan2(f.x,-f.z);
   c.save();c.translate(W/2,Hc/2);c.rotate(ang);c.fillStyle='#ffe14d';c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-9);c.lineTo(6,7);c.lineTo(0,3.5);c.lineTo(-6,7);c.closePath();c.fill();c.stroke();c.restore();
